@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BakeWise — Recipe Scaler, Pan Converter &amp; Baker's % Studio</title>
+<meta name="description" content="Scale any baking recipe by multiplier, yield or limiting ingredient, convert cake pan sizes, and calculate sourdough baker's percentages offline.">
+<meta name="theme-color" content="#A66714">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BakeWise Scaler">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-97M28F1LK6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-97M28F1LK6');
+function bwTrack(ev, p){ try { gtag('event', ev, p || {}); } catch (e) {} }
+</script>
+<style>
+:root{
+  --bg:#FAF7F2; --side:#F2EBE0; --card:#FFFFFF; --sec:#F2EBE0; --bd:#E6DDD0;
+  --ink:#231A15; --mut:#78685C;
+  --accent:#A66714; --accent-on:#FFFFFF; --accent-soft:rgba(166,103,20,.10); --accent-border:rgba(166,103,20,.28);
+  --good:#3E6B4E; --warn:#C47B1B; --bad:#B9382C;
+  --shadow:0 4px 20px rgba(35,26,21,.05);
+  --paper:#FFFCF4; --paper-ink:#2B211B; --paper-mut:#8A7766; --paper-rule:#CDBFAE;
+  --fd:'Fraunces',Georgia,serif; --fb:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
+  --tabh:56px; --mbarh:54px;
+}
+[data-theme="dark"]{
+  --bg:#181310; --side:#201915; --card:#271F1B; --sec:#332924; --bd:#43362F;
+  --ink:#F6EFE6; --mut:#B5A598; --accent:#A66714; --accent-on:#FFFFFF; --shadow:0 4px 20px rgba(0,0,0,.35);
+  --accent-hi:var(--accent-lift,#E8B15E); --good:#6EC28B; --warn:#EAA949; --bad:#F2796E;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;min-width:0;max-width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--fm);font-variant-numeric:tabular-nums}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- shell ---------- */
+.app{display:block}
+.rail{display:none}
+.mtop{position:sticky;top:0;z-index:800;display:flex;align-items:center;gap:8px;min-height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:var(--side);border-bottom:1px solid var(--bd);flex-wrap:nowrap;overflow:hidden}
+.mtop .brand-m{display:flex;align-items:center;gap:8px;font:800 19px var(--fd);flex:1 1 auto;min-width:0;white-space:nowrap}
+.mtop .actions{display:flex;align-items:center;gap:6px;flex:none}
+.bm{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.bm svg{width:21px;height:21px}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;padding:0}
+.pill-btn{height:34px;border-radius:999px;border:1px solid var(--bd);background:var(--card);padding:0 11px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--ink)}
+.main{padding:16px 14px calc(var(--tabh) + var(--mbarh) + 28px + env(safe-area-inset-bottom));min-width:0}
+body:not([data-view="scaler"]) .main{padding-bottom:calc(var(--tabh) + 28px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:900;display:grid;grid-template-columns:repeat(4,1fr);background:var(--side);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .navb{position:relative;min-height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--mut)}
+.tabbar .navb.on{color:var(--accent-hi,var(--accent))}
+.tabbar .navb.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--accent)}
+.mbar{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));z-index:880;height:var(--mbarh);display:none;align-items:center;gap:8px;padding:0 12px;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -6px 18px rgba(35,26,21,.08)}
+body[data-view="scaler"] .mbar{display:flex}
+.mbar .txt{flex:1;min-width:0;font:500 12.5px var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .txt b{font-weight:600}
+
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.page-h h2{font-size:28px;line-height:1.1}
+.page-h p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.eyebrow{font:600 11px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-hi,var(--accent))}
+
+/* ---------- cards & controls ---------- */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--shadow)}
+details.card{margin-bottom:14px;overflow:hidden}
+details.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 18px;min-height:56px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary .num{font:800 13px var(--fd);width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-hi,var(--accent));display:grid;place-items:center;border:1px solid var(--accent-border);flex:none}
+details.card>summary h3{font-size:18px;flex:1;min-width:0}
+details.card>summary .sub{font:600 13px var(--fm);color:var(--mut);white-space:nowrap}
+details.card>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:.2s;margin:0 4px 4px 4px}
+details.card[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.sec-body{padding:16px 18px 18px;border-top:1px dashed var(--bd)}
+.top-strip{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.3fr) minmax(0,1.2fr) auto;gap:12px;align-items:end;padding:16px 18px;margin-bottom:14px}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>span,.lbl{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+.fld input,.fld select{width:100%}
+.inline2{display:flex;gap:8px}
+.inline2>*{flex:1 1 0;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--bd);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--accent-border);background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-style:dashed;border-color:var(--accent-border);color:var(--accent-hi,var(--accent))}
+.hint{font-size:12.5px;color:var(--mut)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--sec);border:1px solid var(--bd);border-radius:11px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--accent-hi,var(--accent));box-shadow:0 2px 6px rgba(35,26,21,.08)}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:0 13px;min-height:34px;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.chip.on,.chip:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hi,var(--accent))}
+.empty{padding:16px;text-align:center;color:var(--mut);font-size:14px;border:1px dashed var(--bd);border-radius:12px;margin-bottom:8px}
+.range{width:100%;padding:0;accent-color:var(--accent);border:0;background:none;height:26px}
+
+/* ingredient rows */
+.irow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--sec);margin-bottom:8px}
+.irow input[data-f="name"]{flex:2 1 160px}
+.irow input[data-f="qty"]{flex:0 0 78px}
+.irow select[data-f="unit"]{flex:0 0 82px}
+.irow .sc-res{flex:1 0 96px;text-align:right;font:600 13.5px var(--fm);color:var(--accent-hi,var(--accent));margin-left:auto}
+.irow .sc-res small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.rm{flex:0 0 34px;height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--card);font-size:20px;line-height:1;color:var(--mut);padding:0}
+.rm:hover{color:var(--bad);border-color:var(--bad)}
+
+/* ---------- Split Workspace + Paper Scaled Bake Card ---------- */
+.split{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.receipt-col{display:none}
+.ticket-wrap{filter:drop-shadow(0 6px 14px rgba(35,26,21,.14));margin-bottom:12px}
+.ticket{position:relative;background:var(--paper);color:var(--paper-ink);padding:14px 16px 18px;--good:#3E6B4E;--warn:#B06A10;--bad:#B9382C;border-radius:5px 5px 0 0;background-image:repeating-linear-gradient(0deg,rgba(150,120,80,.035) 0 1px,transparent 1px 3px)}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:radial-gradient(circle at 6px 0,var(--paper) 5.5px,transparent 6px) repeat-x;background-size:12px 7px}
+.t-head{text-align:center}
+.t-shop{font:600 10.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-mut)}
+.t-title{font:700 19px/1.2 var(--fd);margin:4px 0 3px;overflow-wrap:anywhere}
+.t-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(166,103,20,.13);border:1px solid rgba(166,103,20,.35);color:#8C540B;font:700 12px var(--fm);margin-top:4px}
+.t-pan{font:500 11.5px var(--fb);color:#3E6B4E;background:rgba(62,107,78,.10);border:1px dashed rgba(62,107,78,.35);border-radius:8px;padding:5px 8px;margin-top:7px;text-align:center}
+.rule{border-top:1.5px dashed var(--paper-rule);margin:8px 0}
+.ln{display:flex;justify-content:space-between;gap:10px;font:400 12.5px var(--fm);padding:2.5px 0;font-variant-numeric:tabular-nums;border-bottom:1px dotted rgba(205,191,174,.45)}
+.ln:last-child{border-bottom:0}
+.ln .nm{font-family:var(--fb);font-weight:500;color:var(--paper-ink)}
+.ln small{display:block;color:var(--paper-mut);font-size:10.5px;font-family:var(--fm)}
+.ln b{font-weight:700;white-space:nowrap;text-align:right;color:var(--paper-ink)}
+.t-egg{font:500 11.5px var(--fb);color:#9B3B5A;background:rgba(155,59,90,.08);border:1px dashed rgba(155,59,90,.32);border-radius:8px;padding:6px 9px;margin-top:7px}
+.t-sec{font:700 10px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-mut);margin-bottom:3px}
+.t-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.t-actions .btn{width:100%;min-height:38px;padding:0 8px}
+.t-actions .btn.primary{grid-column:1 / -1}
+.t-actions .btn:not(.primary){background:#fff;color:#2B211B;border-color:var(--paper-rule)}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:950;pointer-events:none}
+.drawer .scrim{position:absolute;inset:0;background:rgba(24,19,16,.5);opacity:0;transition:.3s}
+.drawer .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.drawer.open{pointer-events:auto}
+.drawer.open .scrim{opacity:1}
+.drawer.open .sheet{transform:none}
+.drawer .grab{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}
+
+/* ---------- Pan Converter ---------- */
+.pan-res{padding:20px;margin-top:16px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center}
+.pan-svg-box{background:var(--paper);border:1.5px dashed var(--paper-rule);border-radius:14px;padding:14px;display:flex;justify-content:center;align-items:center}
+.pan-svg-box svg{max-width:100%;height:auto;display:block}
+.big-mult{font:800 46px/1 var(--fd);color:var(--accent-hi,var(--accent));margin:4px 0}
+.advice{background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:11px;padding:10px 12px;font-size:13px;margin:10px 0 14px}
+
+/* ---------- Baker's % & Convert ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.kpi .v{font:800 26px/1.15 var(--fd);margin-top:3px}
+.kpi .l{font-size:12px;color:var(--mut);font-weight:600}
+.kpi .s{font-size:12px;color:var(--mut);margin-top:2px;font-family:var(--fm)}
+.sl-row{margin-bottom:10px}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600}
+.sl-top b{font-family:var(--fm);color:var(--accent-hi,var(--accent))}
+.cv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.cv-tile{background:var(--sec);border:1px solid var(--bd);border-radius:12px;padding:11px 13px}
+.cv-tile .cl{font-size:11.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.cv-tile .cv{font:700 20px var(--fm);color:var(--ink);margin-top:2px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+td:first-child{white-space:normal;min-width:130px}
+th{font:700 11px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--sec)}
+td.n,th.n{text-align:right}
+td.n{font-family:var(--fm);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(24,19,16,.55);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.mbox{width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mbox h3{font-size:24px;margin-bottom:4px}
+.mbox .lead{color:var(--mut);margin:0 0 16px;font-size:14px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--bd);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sw-custom{width:44px;height:38px;padding:2px;border-radius:10px}
+.sect{border-top:1px dashed var(--bd);margin-top:18px;padding-top:16px}
+.sect h4{margin:0 0 8px;font:700 15px var(--fb)}
+textarea.code{width:100%;min-height:84px;font:12px var(--fm);resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--mbarh) + 24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:1200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#printSheet{display:none}
+
+/* ---------- mobile ---------- */
+@media (max-width: 960px){
+  input,select,textarea{font-size:16px!important}
+  .top-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .top-strip .fld.wide{grid-column:1 / -1}
+  .top-strip .btn{grid-column:1 / -1}
+  .grid2,.grid3,.kpis,.pan-res,.cv-grid{grid-template-columns:minmax(0,1fr)}
+  .page-h h2{font-size:24px}
+  .btn{min-height:46px}
+  .btn.sm{min-height:40px}
+  .chip{min-height:38px}
+  .mbox{padding:20px}
+  .modal{align-items:flex-end;padding:0}
+  .mbox{border-radius:20px 20px 0 0;max-height:92vh}
+  .receipt-col{display:none!important}
+}
+/* ---------- desktop ---------- */
+@media (min-width: 960px){
+  .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+  .mtop,.tabbar,.mbar{display:none!important}
+  .rail{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--bd);padding:22px 14px 16px}
+  .main{padding:26px 30px}
+  body:not([data-view="scaler"]) .main{padding-bottom:28px}
+  .toast{bottom:28px}
+  .receipt-col{display:block}
+  .modal{align-items:center;padding:16px}
+}
+@media (min-width: 1100px){
+  .split{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+  .receipt-col{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;padding:0 2px 10px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+}
+.rail .brand{display:flex;align-items:center;gap:11px;padding:0 6px 18px}
+.rail .brand .bm{width:42px;height:42px;border-radius:13px}
+.rail .brand .bm svg{width:26px;height:26px}
+.rail .brand b{display:block;font:800 21px/1.1 var(--fd)}
+.rail .brand small{display:block;font:600 9.5px var(--fb);letter-spacing:.18em;color:var(--mut);margin-top:2px}
+.hubbtn{margin:0 0 14px;justify-content:flex-start}
+.rail nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.rail .navb{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:0 14px;min-height:46px;border-radius:12px;font-weight:600;color:var(--mut);position:relative}
+.rail .navb:hover{background:rgba(120,90,60,.08);color:var(--ink)}
+.rail .navb.on{background:var(--card);color:var(--accent-hi,var(--accent));box-shadow:var(--shadow);border:1px solid var(--bd)}
+.rail .navb.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.rail .foot{border-top:1px dashed var(--bd);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.lic{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-hi,var(--accent));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot .row{display:flex;gap:8px}
+.foot select{flex:1;padding:7px 8px;font-size:12.5px;font-weight:600}
+
+/* ---------- print ---------- */
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .rail,.mtop,.tabbar,.mbar,.drawer,.modal,.toast,.app{display:none!important}
+  #printSheet{display:block!important;font:13px/1.45 var(--fb);color:#000;padding:0}
+  #printSheet h1{font:800 24px var(--fd);margin:0}
+  #printSheet h2{font:700 15px var(--fd);margin:16px 0 6px;border-bottom:1.5px solid #000;padding-bottom:3px}
+  #printSheet table{font-size:12.5px}
+  #printSheet th{background:#eee;color:#000}
+  #printSheet th,#printSheet td{padding:5px 8px;border-bottom:1px solid #bbb}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body data-view="scaler">
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- balance scale brand mark -->
+  <symbol id="i-brand" viewBox="0 0 24 24">
+    <path d="M12 4v15M7 19h10M5 8h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M5 8l-2.5 5.5a3 3 0 0 0 5 0L5 8zM19 8l-2.5 5.5a3 3 0 0 0 5 0L19 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="12" cy="8" r="1.4" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-scaler" viewBox="0 0 24 24"><path d="M12 3v17M7 20h10M4 7h16"/><path d="M4 7l-2 5h4zM20 7l-2 5h4z"/></symbol>
+  <symbol id="i-pans" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><rect x="13" y="6" width="8" height="12" rx="1.5"/></symbol>
+  <symbol id="i-bakers" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="17" r="2.3"/></symbol>
+  <symbol id="i-conv" viewBox="0 0 24 24"><path d="M7 16V4M7 4L3 8M7 4l4 4M17 8v12M17 20l-4-4M17 20l4-4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.2" style="fill:var(--card)"/><circle cx="15" cy="12" r="2.2" style="fill:var(--card)"/><circle cx="10" cy="18" r="2.2" style="fill:var(--card)"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7 7 0 0 0 10 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- Desktop sidebar rail -->
+  <aside class="rail" aria-label="Main navigation">
+    <div class="brand">
+      <div class="bm"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div>
+      <div><b>BakeWise</b><small>SCALER &amp; BAKER'S %</small></div>
+    </div>
+    <a id="hubBackBtn" class="btn sm hubbtn" href="../index.html" hidden>← Bakery Hub</a>
+    <nav>
+      <button type="button" class="navb on" data-view="scaler"><svg class="ic"><use href="#i-scaler"/></svg>Recipe Scaler</button>
+      <button type="button" class="navb" data-view="pans"><svg class="ic"><use href="#i-pans"/></svg>Pan Converter</button>
+      <button type="button" class="navb" data-view="bakers"><svg class="ic"><use href="#i-bakers"/></svg>Baker's %</button>
+      <button type="button" class="navb" data-view="convert"><svg class="ic"><use href="#i-conv"/></svg>Density &amp; Oven</button>
+    </nav>
+    <div class="foot">
+      <div class="lic" id="licPill">Licensed</div>
+      <div class="row">
+        <select id="unitSel" aria-label="Unit system">
+          <option value="metric">Metric (g)</option>
+          <option value="us">US (oz/cup)</option>
+        </select>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle espresso dark mode" title="Dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button type="button" class="icon-btn" id="setBtn" aria-label="Settings and backup" title="Settings &amp; backup"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <div style="min-width:0">
+    <!-- Mobile top header -->
+    <header class="mtop">
+      <div class="brand-m"><div class="bm"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div><span>BakeWise</span></div>
+      <div class="actions">
+        <a id="hubBackBtnM" class="pill-btn" href="../index.html" hidden>← Hub</a>
+        <button type="button" class="pill-btn" id="unitBtnM" aria-label="Toggle unit system">g / °C</button>
+        <button type="button" class="icon-btn" id="themeBtnM" aria-label="Toggle dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button type="button" class="icon-btn" id="setBtnM" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ============ TAB 1: SMART RECIPE SCALER ============ -->
+      <section class="view active" id="view-scaler">
+        <div class="page-h">
+          <div><div class="eyebrow">Smart Recipe Scaler</div><h2>Scale any bake with precision.</h2><p>Multiply by factor, target yield, or what you have left in your pantry.</p></div>
+        </div>
+
+        <div id="importCostBar" class="note" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px" hidden>
+          <span><b>Suite Sync:</b> Import a saved recipe from BakeWise Recipe Cost Studio</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="importCostSel" style="padding:6px 10px;font-size:13px"></select>
+            <button type="button" class="btn sm primary" id="importCostBtn">Import</button>
+          </div>
+        </div>
+
+        <div class="split">
+          <div>
+            <div class="card top-strip">
+              <label class="fld wide"><span>Recipe Name</span><input id="recName" type="text" placeholder="e.g. Lemon Poppyseed Loaf"></label>
+              <label class="fld"><span>Load Saved Formula</span><select id="savedSel"></select></label>
+              <label class="fld"><span>Base Yield</span>
+                <div class="inline2"><input id="baseYield" type="number" min="0.25" step="any" inputmode="decimal"><input id="yieldUnit" type="text" maxlength="24" placeholder="cookies"></div></label>
+              <button type="button" class="btn ghost" id="newBlank"><svg class="ic"><use href="#i-plus"/></svg>New Blank</button>
+            </div>
+
+            <!-- Section A: 3 Ways to Scale -->
+            <details class="card" open>
+              <summary><span class="num">A</span><h3>How Would You Like to Scale?</h3><span class="sub" id="scaleSub">1.00×</span></summary>
+              <div class="sec-body">
+                <div class="seg" id="modeSeg" role="group" aria-label="Scaling mode">
+                  <button type="button" data-m="mult" class="on">By Multiplier</button>
+                  <button type="button" data-m="yield">By Target Yield</button>
+                  <button type="button" data-m="limit">By Limiting Ingredient</button>
+                </div>
+
+                <!-- Mode 1: Multiplier -->
+                <div id="paneMult" style="margin-top:12px">
+                  <div class="presets" id="multPresets">
+                    <button type="button" class="chip" data-x="0.25">0.25×</button>
+                    <button type="button" class="chip" data-x="0.5">0.5×</button>
+                    <button type="button" class="chip" data-x="0.75">0.75×</button>
+                    <button type="button" class="chip" data-x="1">1×</button>
+                    <button type="button" class="chip" data-x="1.5">1.5×</button>
+                    <button type="button" class="chip" data-x="2">2×</button>
+                    <button type="button" class="chip" data-x="3">3×</button>
+                    <button type="button" class="chip" data-x="4">4×</button>
+                    <button type="button" class="chip" data-x="5">5×</button>
+                  </div>
+                  <label class="fld" style="max-width:220px"><span>Custom Multiplier (0.1 – 20)</span><input id="multInput" type="number" min="0.1" max="20" step="0.05" inputmode="decimal"></label>
+                </div>
+
+                <!-- Mode 2: Target Yield -->
+                <div id="paneYield" style="margin-top:12px" hidden>
+                  <div class="grid2" style="max-width:440px">
+                    <label class="fld"><span id="targetYieldLbl">Desired Target Yield</span><input id="targetYield" type="number" min="0.25" step="any" inputmode="decimal"></label>
+                    <div class="fld"><span>Computed Factor</span><div class="mono" id="yieldFactorOut" style="font-size:22px;font-weight:700;color:var(--accent-hi,var(--accent));padding-top:6px">1.00×</div></div>
+                  </div>
+                </div>
+
+                <!-- Mode 3: Limiting Ingredient -->
+                <div id="paneLimit" style="margin-top:12px" hidden>
+                  <div class="grid2">
+                    <label class="fld"><span>I only have this ingredient…</span><select id="limitIng"></select></label>
+                    <label class="fld"><span id="limitQtyLbl">Amount on hand</span><input id="limitQty" type="number" min="0.05" step="any" inputmode="decimal"></label>
+                  </div>
+                  <p class="hint" id="limitHint" style="margin:8px 0 0"></p>
+                </div>
+              </div>
+            </details>
+
+            <!-- Section B: Ingredients -->
+            <details class="card" open>
+              <summary><span class="num">B</span><h3>Ingredients</h3><span class="sub" id="ingSub">0 items</span></summary>
+              <div class="sec-body">
+                <div id="ingList"></div>
+                <button type="button" class="btn ghost sm" id="addIng"><svg class="ic"><use href="#i-plus"/></svg>Add Ingredient</button>
+              </div>
+            </details>
+          </div>
+          <aside class="receipt-col" id="receiptDesk" aria-label="Paper scaled bake card"></aside>
+        </div>
+      </section>
+
+      <!-- ============ TAB 2: PAN SIZE & SHAPE CONVERTER ============ -->
+      <section class="view" id="view-pans">
+        <div class="page-h"><div><div class="eyebrow">Pan Converter</div><h2>Convert Any Cake or Baking Pan</h2><p>Compare round, square, sheet, loaf, bundt &amp; cupcake tins with live volume math.</p></div></div>
+
+        <div class="grid2">
+          <div class="card" style="padding:18px">
+            <div class="eyebrow">Step 1 · Original Recipe Pan</div>
+            <h3 style="font-size:19px;margin:2px 0 12px">What the recipe calls for</h3>
+            <div class="grid2">
+              <label class="fld"><span>Pan Type</span><select id="p1Type"></select></label>
+              <label class="fld"><span>Pan Size</span><select id="p1Size"></select></label>
+              <label class="fld"><span>Quantity of Pans</span><input id="p1Qty" type="number" min="1" max="12" step="1" value="2" inputmode="numeric"></label>
+              <div class="fld"><span>Total Capacity</span><div class="mono" id="p1Cap" style="padding-top:9px;font-weight:600;color:var(--mut)">—</div></div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:18px">
+            <div class="eyebrow">Step 2 · Your New Pan</div>
+            <h3 style="font-size:19px;margin:2px 0 12px">What you want to bake in</h3>
+            <div class="grid2">
+              <label class="fld"><span>Pan Type</span><select id="p2Type"></select></label>
+              <label class="fld"><span>Pan Size</span><select id="p2Size"></select></label>
+              <label class="fld"><span>Quantity of Pans</span><input id="p2Qty" type="number" min="1" max="12" step="1" value="1" inputmode="numeric"></label>
+              <div class="fld"><span>Total Capacity</span><div class="mono" id="p2Cap" style="padding-top:9px;font-weight:600;color:var(--mut)">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card pan-res">
+          <div class="pan-svg-box" id="panSvg"></div>
+          <div>
+            <div class="eyebrow">Exact Batter Scale Factor</div>
+            <div class="big-mult mono" id="panMult">1.00×</div>
+            <div class="mono" id="panPct" style="font-size:14px;color:var(--mut);font-weight:600">Same batter volume</div>
+            <div class="advice" id="panAdvice"></div>
+            <button type="button" class="btn primary" id="applyPanBtn" style="width:100%">Apply Multiplier to Recipe Scaler →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 3: BAKER'S PERCENTAGE STUDIO ============ -->
+      <section class="view" id="view-bakers">
+        <div class="page-h">
+          <div><div class="eyebrow">Artisan Bread &amp; Sourdough</div><h2>Baker's Percentage Studio</h2><p>True effective hydration factoring in your levain's flour &amp; water.</p></div>
+        </div>
+
+        <div class="presets" id="breadPresets" style="margin-bottom:14px">
+          <button type="button" class="chip on" data-bp="sourdough">Country Sourdough (75% Hydr)</button>
+          <button type="button" class="chip" data-bp="focaccia">High-Hydration Focaccia (82%)</button>
+          <button type="button" class="chip" data-bp="brioche">Enriched Brioche (62%)</button>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><div class="l">True Effective Hydration</div><div class="v mono" id="bkHydr">77.3%</div><div class="s" id="bkHydrSub">incl. starter flour &amp; water</div></div>
+          <div class="card kpi"><div class="l">Total Dough Weight</div><div class="v mono" id="bkTotal">1,970 g</div><div class="s" id="bkTotalOz">69.5 oz</div></div>
+          <div class="card kpi"><div class="l">Weight per Loaf / Piece</div><div class="v mono" id="bkLoaf">985 g</div><div class="s" id="bkLoafSub">2 loaves</div></div>
+        </div>
+
+        <div class="grid2" style="align-items:start">
+          <div class="card" style="padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <span class="lbl">Batch Target Mode</span>
+              <div class="seg" id="bkModeSeg">
+                <button type="button" data-bm="flour" class="on">By Total Flour</button>
+                <button type="button" data-bm="loaf">By Loaves × Weight</button>
+              </div>
+            </div>
+            <div id="bkFlourWrap" class="grid2" style="margin-bottom:14px">
+              <label class="fld"><span>Total Flour Weight (g)</span><input id="bkFlourG" type="number" min="100" max="20000" step="50" value="1000" inputmode="decimal"></label>
+              <label class="fld"><span>Divide Into (loaves/pieces)</span><input id="bkPieces" type="number" min="1" max="100" step="1" value="2" inputmode="numeric"></label>
+            </div>
+            <div id="bkLoafWrap" class="grid2" style="margin-bottom:14px" hidden>
+              <label class="fld"><span>Loaf / Piece Count</span><input id="bkLoafCnt" type="number" min="1" max="100" step="1" value="2" inputmode="numeric"></label>
+              <label class="fld"><span>Target Weight Each (g)</span><input id="bkLoafG" type="number" min="50" max="3000" step="25" value="850" inputmode="decimal"></label>
+            </div>
+
+            <div class="eyebrow" style="margin:6px 0 8px">Flour Blend (Auto-balances to 100%)</div>
+            <div class="grid3" style="margin-bottom:12px">
+              <label class="fld"><span>Bread / White %</span><input id="bkF1" type="number" min="0" max="100" step="5" value="80" readonly style="background:var(--sec)"></label>
+              <label class="fld"><span>Whole Wheat %</span><input id="bkF2" type="number" min="0" max="100" step="5" value="15" inputmode="decimal"></label>
+              <label class="fld"><span>Rye / Specialty %</span><input id="bkF3" type="number" min="0" max="100" step="5" value="5" inputmode="decimal"></label>
+            </div>
+
+            <div class="sl-row"><div class="sl-top"><span>Water / Liquid %</span><b id="bkWaterVal">75%</b></div><input class="range" id="bkWater" type="range" min="50" max="100" step="1" value="75"></div>
+            <div class="sl-row"><div class="sl-top"><span>Levain / Starter %</span><b id="bkStartVal">20%</b></div><input class="range" id="bkStart" type="range" min="0" max="40" step="1" value="20"></div>
+            <div class="grid3" style="margin-bottom:10px">
+              <label class="fld"><span>Starter Hydr %</span><select id="bkStartHydr"><option value="100">100% (Liquid)</option><option value="50">50% (Stiff)</option><option value="80">80% (Medium)</option></select></label>
+              <label class="fld"><span>Instant Yeast %</span><input id="bkYeast" type="number" min="0" max="3" step="0.1" value="0" inputmode="decimal"></label>
+              <label class="fld"><span>Fine Salt %</span><input id="bkSalt" type="number" min="0" max="3.5" step="0.1" value="2" inputmode="decimal"></label>
+            </div>
+            <div class="grid3">
+              <label class="fld"><span>Oil / Butter %</span><input id="bkFat" type="number" min="0" max="60" step="1" value="0" inputmode="decimal"></label>
+              <label class="fld"><span>Sugar / Honey %</span><input id="bkSug" type="number" min="0" max="30" step="1" value="0" inputmode="decimal"></label>
+              <label class="fld"><span>Mix-ins %</span><input id="bkMix" type="number" min="0" max="40" step="1" value="0" inputmode="decimal"></label>
+            </div>
+          </div>
+
+          <div class="card" style="padding:18px">
+            <div class="eyebrow">Artisan Formula Sheet</div>
+            <h3 style="font-size:20px;margin:2px 0 12px" id="bkFormulaTitle">Country Sourdough</h3>
+            <div class="tbl-wrap" style="box-shadow:none;margin-bottom:14px">
+              <table>
+                <thead><tr><th>Ingredient</th><th class="n">Baker's %</th><th class="n">Grams</th><th class="n">Ounces</th></tr></thead>
+                <tbody id="bkTable"></tbody>
+              </table>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn primary" id="breadCopy" style="flex:1">Copy Bread Formula</button>
+              <button type="button" class="btn" id="bkPrint" style="flex:1">Print Formula Sheet</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 4: DENSITY, OVEN TEMPS & REFERENCE ============ -->
+      <section class="view" id="view-convert">
+        <div class="page-h"><div><div class="eyebrow">Kitchen Converter</div><h2>Density, Oven Temps &amp; Quick Charts</h2><p>20 essential baking ingredient densities, convection adjustments &amp; altitude rules.</p></div></div>
+
+        <div class="card" style="padding:20px;margin-bottom:16px">
+          <h3 style="font-size:20px;margin-bottom:12px">Density-Aware Ingredient Converter (20 Baking Staples)</h3>
+          <div class="grid3">
+            <label class="fld"><span>Ingredient</span><select id="cvIng"></select></label>
+            <label class="fld"><span>Amount</span><input id="cvAmt" type="number" min="0" step="0.25" value="1" inputmode="decimal"></label>
+            <label class="fld"><span>Unit</span><select id="cvUnit"><option value="cup">cup</option><option value="tbsp">tbsp</option><option value="tsp">tsp</option><option value="g">g</option><option value="oz">oz</option><option value="lb">lb</option><option value="mL">mL</option></select></label>
+          </div>
+          <div class="cv-grid" id="cvGrid"></div>
+        </div>
+
+        <div class="card" style="padding:20px;margin-bottom:16px">
+          <h3 style="font-size:20px;margin-bottom:12px">Oven Temperature &amp; Convection Converter</h3>
+          <div class="grid3">
+            <label class="fld"><span>Conventional °F</span><input id="ovF" type="number" min="150" max="550" step="5" value="350" inputmode="numeric"></label>
+            <label class="fld"><span>Conventional °C</span><input id="ovC" type="number" min="65" max="290" step="5" value="175" inputmode="numeric"></label>
+            <div class="fld"><span>Gas Mark</span><div class="mono" id="ovGas" style="font-size:20px;font-weight:700;padding-top:6px">Gas Mark 4</div></div>
+          </div>
+          <div class="note" id="ovConv" style="margin:12px 0 0"></div>
+        </div>
+
+        <div class="grid2" style="align-items:start">
+          <div class="card" style="padding:18px">
+            <h3 style="font-size:18px;margin-bottom:10px">Egg Weights &amp; Butter Sticks</h3>
+            <div class="tbl-wrap" style="box-shadow:none">
+              <table>
+                <thead><tr><th>Measure</th><th class="n">Metric</th><th class="n">US</th></tr></thead>
+                <tbody>
+                  <tr><td><b>1 Large Egg</b> (no shell)</td><td class="n">50 g</td><td class="n">1.75 oz</td></tr>
+                  <tr><td>1 Large Egg White</td><td class="n">30 g</td><td class="n">2 tbsp</td></tr>
+                  <tr><td>1 Large Egg Yolk</td><td class="n">20 g</td><td class="n">1 tbsp</td></tr>
+                  <tr><td><b>1 Stick Butter</b> (US)</td><td class="n">113 g</td><td class="n">4 oz / 8 tbsp / ½ c</td></tr>
+                  <tr><td>2 Sticks Butter</td><td class="n">227 g</td><td class="n">8 oz / 1 cup</td></tr>
+                  <tr><td>4 Sticks (1 lb)</td><td class="n">454 g</td><td class="n">16 oz / 2 cups</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="padding:18px">
+            <h3 style="font-size:18px;margin-bottom:10px">High-Altitude Baking Adjustments</h3>
+            <div class="tbl-wrap" style="box-shadow:none">
+              <table>
+                <thead><tr><th>Adjustment</th><th>3,500–5,000 ft</th><th>5,000–7,000+ ft</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Oven Temp</b></td><td>+15°F (+8°C)</td><td>+20–25°F (+12°C)</td></tr>
+                  <tr><td><b>Baking Powder</b></td><td>−⅛ tsp / tsp</td><td>−¼ tsp / tsp</td></tr>
+                  <tr><td><b>Sugar</b></td><td>−1 tbsp / cup</td><td>−2 tbsp / cup</td></tr>
+                  <tr><td><b>Liquid</b></td><td>+1–2 tbsp / cup</td><td>+3–4 tbsp / cup</td></tr>
+                  <tr><td><b>Flour</b></td><td>+1 tbsp / recipe</td><td>+2–3 tbsp / recipe</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile sticky summary bar -->
+<div class="mbar" id="mbar">
+  <div class="txt" id="mbarText"></div>
+  <button type="button" class="btn primary sm" id="mbarBtn">Bake Card ▲</button>
+</div>
+
+<!-- Mobile bottom tab bar -->
+<nav class="tabbar" aria-label="Main navigation">
+  <button type="button" class="navb on" data-view="scaler"><svg class="ic"><use href="#i-scaler"/></svg>Scaler</button>
+  <button type="button" class="navb" data-view="pans"><svg class="ic"><use href="#i-pans"/></svg>Pans</button>
+  <button type="button" class="navb" data-view="bakers"><svg class="ic"><use href="#i-bakers"/></svg>Baker's %</button>
+  <button type="button" class="navb" data-view="convert"><svg class="ic"><use href="#i-conv"/></svg>Convert</button>
+</nav>
+
+<!-- Mobile Bake Card drawer -->
+<div class="drawer" id="drawer">
+  <div class="scrim" id="drawerScrim"></div>
+  <div class="sheet"><div class="grab"></div><div id="drawerBody"></div><button type="button" class="btn" id="drawerClose" style="width:100%">Close</button></div>
+</div>
+
+<!-- Activation gate -->
+<div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="mbox">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="bm" style="width:44px;height:44px"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div><div class="eyebrow">BakeWise · Scaler &amp; Baker's %</div></div>
+    <div id="gStep1">
+      <h3 id="gTitle">Welcome to your scaling studio</h3>
+      <p class="lead">Step 1 of 2 — enter the license key from your purchase.</p>
+      <label class="fld"><span>License key</span><input id="gKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter your key"></label>
+      <div class="err" id="gErr"></div>
+      <button type="button" class="btn primary" id="gNext" style="width:100%">Continue</button>
+    </div>
+    <div id="gStep2" hidden>
+      <h3>Make it yours</h3>
+      <p class="lead">Step 2 of 2 — this appears on your printed bake cards and sourdough formula sheets.</p>
+      <label class="fld"><span>Your name / bakery name</span><input id="gName" type="text" maxlength="60" placeholder="e.g. Maple &amp; Rye Bakehouse"></label>
+      <div class="err" id="gErr2"></div>
+      <button type="button" class="btn primary" id="gDone" style="width:100%">Open my studio</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal" id="setModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="mhead"><div><h3>Workspace Settings</h3><p class="lead">Personalize BakeWise Scaler and back up your saved formulas.</p></div><button type="button" class="icon-btn" id="setClose" aria-label="Close settings">×</button></div>
+    <label class="fld"><span>Bakery name (shown on bake cards &amp; printouts)</span><input id="setBakery" type="text" maxlength="60"></label>
+    <div class="sect"><h4>Accent color</h4><div class="swatches" id="swatches"></div></div>
+    <div class="sect">
+      <h4>Backup &amp; Restore</h4>
+      <p class="hint" style="margin:0 0 8px">One code backs up your saved formulas, draft, bread formula, unit system, theme and license.</p>
+      <textarea class="code" id="bkCode" placeholder="BWSCAL1:..." spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="bkExport">Export code</button><button type="button" class="btn sm" id="bkCopy">Copy</button><button type="button" class="btn sm" id="bkImport">Restore from code</button></div>
+    </div>
+    <div class="sect"><h4>License</h4><p class="hint" id="setLic" style="margin:0 0 8px"></p><button type="button" class="btn sm danger" id="deact">Deactivate this device</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- storage ---------- */
+var K = {
+  saved:'bw_scl_saved', draft:'bw_scl_draft', bread:'bw_scl_bread',
+  key:'bw_scl_activation_key', code:'bw_scl_license_code', user:'bw_scl_license_user',
+  theme:'bw_scl_theme', accent:'bw_scl_accent', unit:'bw_scl_unit_sys', bakery:'bw_scl_bakery_name'
+};
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function jGet(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+function jSet(k, v){ lsSet(k, JSON.stringify(v)); }
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function fmtN(n, dp){ dp = dp == null ? 2 : dp; var p = Math.pow(10, dp); return (Math.round(num(n) * p) / p).toString(); }
+function fmtFrac(n){
+  var a = Math.abs(num(n)), w = Math.floor(a), f = a - w;
+  var fracs = [[0.125,'⅛'],[0.25,'¼'],[0.333,'⅓'],[0.375,'⅜'],[0.5,'½'],[0.625,'⅝'],[0.667,'⅔'],[0.75,'¾'],[0.875,'⅞']];
+  for (var i = 0; i < fracs.length; i++) {
+    if (Math.abs(f - fracs[i][0]) < 0.035) return (w ? w + ' ' : '') + fracs[i][1];
+  }
+  return fmtN(n, 2);
+}
+var toastT;
+function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function bakeryName(){ return lsGet(K.bakery, '') || lsGet('bw_cost_bakery_name', '') || lsGet('bw_cake_bakery_name', '') || lsGet('bw_ord_bakery_name', '') || lsGet(K.user, '') || 'Your Bakery'; }
+
+/* ---------- 20 baking densities (g per cup) ---------- */
+var DENS = [
+  ['All-Purpose Flour',120], ['Bread Flour',127], ['Cake Flour',114], ['Whole Wheat Flour',128],
+  ['Almond Flour',96], ['Rolled Oats',90], ['Unsalted Butter',227], ['Granulated Sugar',200],
+  ['Brown Sugar (packed)',213], ['Powdered Sugar',120], ['Cocoa Powder',85], ['Chocolate Chips',170],
+  ['Honey',340], ['Maple Syrup',312], ['Whole Milk',240], ['Heavy Cream',240],
+  ['Buttermilk',245], ['Sour Cream',230], ['Vegetable Oil',218], ['Peanut Butter',258]
+];
+var UNITS = ['g','kg','oz','lb','mL','L','cup','tbsp','tsp','each'];
+var ACCENTS = [['Honey Caramel','#A66714'],['Terracotta','#B84A27'],['Berry Jam','#9B3B5A'],['Pistachio','#3E6B4E'],['Espresso','#5C3D2E']];
+
+function matchDensity(name){
+  var s = String(name || '').toLowerCase();
+  if (!s) return 0;
+  for (var i = 0; i < DENS.length; i++) {
+    var k = DENS[i][0].toLowerCase().replace(' (packed)','');
+    if (s.indexOf(k) >= 0) return DENS[i][1];
+  }
+  if (s.indexOf('butter') >= 0) return 227;
+  if (s.indexOf('flour') >= 0) return 120;
+  if (s.indexOf('brown sugar') >= 0) return 213;
+  if (s.indexOf('powdered') >= 0 || s.indexOf('icing') >= 0) return 120;
+  if (s.indexOf('sugar') >= 0) return 200;
+  if (s.indexOf('cocoa') >= 0) return 85;
+  if (s.indexOf('chocolate') >= 0) return 170;
+  if (s.indexOf('milk') >= 0 || s.indexOf('cream') >= 0 || s.indexOf('water') >= 0) return 240;
+  if (s.indexOf('vanilla') >= 0 || s.indexOf('extract') >= 0) return 208;
+  if (s.indexOf('baking powder') >= 0 || s.indexOf('baking soda') >= 0) return 192;
+  if (s.indexOf('salt') >= 0) return 288;
+  return 0;
+}
+function toGrams(qty, unit, name){
+  var q = num(qty), d = matchDensity(name);
+  if (unit === 'g') return q;
+  if (unit === 'kg') return q * 1000;
+  if (unit === 'oz') return q * 28.3495;
+  if (unit === 'lb') return q * 453.592;
+  if (unit === 'mL') return q;
+  if (unit === 'L') return q * 1000;
+  if (unit === 'each' && /egg/i.test(name || '')) return q * 50;
+  if (d > 0) {
+    if (unit === 'cup') return q * d;
+    if (unit === 'tbsp') return q * d / 16;
+    if (unit === 'tsp') return q * d / 48;
+  }
+  return 0;
+}
+
+/* ---------- starter formulas ---------- */
+function I(name, qty, unit){ return { name:name, qty:qty, unit:unit }; }
+function starterRecipes(){
+  return [
+    {
+      id:'scl_cookies', name:'Bakery Brown-Butter Chocolate Chip Cookies', baseYield:12, yieldUnit:'cookies',
+      mode:'mult', mult:2, targetYield:24, limitIdx:0, limitQty:227, panNote:'',
+      ings:[
+        I('Unsalted Butter',227,'g'), I('Brown Sugar',213,'g'), I('Granulated Sugar',100,'g'),
+        I('Large Eggs',2,'each'), I('Pure Vanilla',2,'tsp'), I('All-Purpose Flour',270,'g'),
+        I('Baking Soda',1,'tsp'), I('Fine Sea Salt',1,'tsp'), I('Semi-Sweet Chocolate Chips',340,'g')
+      ]
+    },
+    {
+      id:'scl_sponge', name:'Classic Vanilla Bean Sponge Cake', baseYield:2, yieldUnit:'8" round layers',
+      mode:'mult', mult:1, targetYield:2, limitIdx:0, limitQty:280, panNote:'',
+      ings:[
+        I('All-Purpose Flour',280,'g'), I('Granulated Sugar',300,'g'), I('Unsalted Butter',227,'g'),
+        I('Large Eggs',4,'each'), I('Whole Milk',240,'mL'), I('Baking Powder',2.5,'tsp'),
+        I('Pure Vanilla',2,'tsp'), I('Fine Sea Salt',0.5,'tsp')
+      ]
+    },
+    {
+      id:'scl_brioche', name:'Soft Brioche Cinnamon Rolls', baseYield:12, yieldUnit:'rolls',
+      mode:'mult', mult:1, targetYield:12, limitIdx:0, limitQty:500, panNote:'',
+      ings:[
+        I('Bread Flour',500,'g'), I('Whole Milk',240,'mL'), I('Unsalted Butter',85,'g'),
+        I('Granulated Sugar',65,'g'), I('Large Eggs',2,'each'), I('Instant Yeast',7,'g'),
+        I('Fine Sea Salt',8,'g'), I('Cinnamon Filling Sugar',120,'g')
+      ]
+    }
+  ];
+}
+function blankRecipe(){
+  return { id:'', name:'', baseYield:12, yieldUnit:'servings', mode:'mult', mult:1, targetYield:12, limitIdx:0, limitQty:100, panNote:'', ings:[I('All-Purpose Flour',240,'g'), I('Granulated Sugar',200,'g')] };
+}
+
+/* ---------- state ---------- */
+var saved = jGet(K.saved, null);
+if (!Array.isArray(saved) || !saved.length) { saved = starterRecipes(); jSet(K.saved, saved); }
+var cur = jGet(K.draft, null);
+if (!cur || !Array.isArray(cur.ings)) cur = clone(saved[0]);
+var unitSys = lsGet(K.unit, 'metric') === 'us' ? 'us' : 'metric';
+var view = 'scaler';
+
+/* ---------- Tab 1: Smart Recipe Scaler ---------- */
+function activeMult(){
+  if (cur.mode === 'yield') {
+    var by = num(cur.baseYield) > 0 ? num(cur.baseYield) : 1;
+    return Math.min(20, Math.max(0.05, num(cur.targetYield) / by));
+  }
+  if (cur.mode === 'limit') {
+    var ing = cur.ings[cur.limitIdx] || cur.ings[0];
+    if (!ing || num(ing.qty) <= 0) return 1;
+    return Math.min(20, Math.max(0.05, num(cur.limitQty) / num(ing.qty)));
+  }
+  return Math.min(20, Math.max(0.05, num(cur.mult) || 1));
+}
+function formatScaled(qty, unit, name){
+  var q = num(qty), sub = '';
+  var isEgg = unit === 'each' && /egg/i.test(name || '');
+  if (isEgg) {
+    var frac = Math.abs(q - Math.round(q));
+    if (frac > 0.08 && frac < 0.92) {
+      return { main: fmtN(q, 2) + ' eggs', sub: '~' + Math.round(q * 50) + ' g whisked', eggWarn: true };
+    }
+    return { main: fmtN(q, 1) + ' ' + (Math.round(q) === 1 ? 'egg' : 'eggs'), sub: '', eggWarn: false };
+  }
+  if (unitSys === 'us') {
+    if (unit === 'g') {
+      var oz = q / 28.3495, d = matchDensity(name);
+      sub = d > 0 ? (fmtFrac(q / d) + ' cup · ' + Math.round(q) + ' g') : (Math.round(q) + ' g');
+      return { main: fmtN(oz, 1) + ' oz', sub: sub, eggWarn: false };
+    }
+    if (unit === 'mL') return { main: fmtFrac(q / 240) + ' cup', sub: Math.round(q) + ' mL', eggWarn: false };
+    if (unit === 'cup' || unit === 'tbsp' || unit === 'tsp') {
+      var gm = toGrams(q, unit, name);
+      return { main: fmtFrac(q) + ' ' + unit, sub: gm > 0 ? Math.round(gm) + ' g' : '', eggWarn: false };
+    }
+  } else {
+    if (unit === 'cup' || unit === 'tbsp' || unit === 'tsp') {
+      var g2 = toGrams(q, unit, name);
+      return { main: fmtFrac(q) + ' ' + unit, sub: g2 > 0 ? Math.round(g2) + ' g' : '', eggWarn: false };
+    }
+    if (unit === 'oz') return { main: Math.round(q * 28.3495) + ' g', sub: fmtN(q, 1) + ' oz', eggWarn: false };
+    if (unit === 'lb') return { main: Math.round(q * 453.592) + ' g', sub: fmtN(q, 2) + ' lb', eggWarn: false };
+  }
+  return { main: (unit === 'g' || unit === 'mL' ? fmtN(q, 1) : fmtN(q, 2)) + ' ' + unit, sub: sub, eggWarn: false };
+}
+
+function bakeCardHTML(){
+  var m = activeMult(), scYield = num(cur.baseYield) * m;
+  var totalG = 0, eggNotes = [];
+  var rows = cur.ings.map(function(ing){
+    var scQ = num(ing.qty) * m;
+    var f = formatScaled(scQ, ing.unit, ing.name);
+    totalG += toGrams(scQ, ing.unit, ing.name);
+    if (f.eggWarn) eggNotes.push(ing.name + ': ' + f.main + ' (' + f.sub + ')');
+    return '<div class="ln"><span class="nm">' + esc(ing.name || 'Ingredient') + '<small>Base: ' + fmtN(ing.qty, 2) + ' ' + esc(ing.unit) + '</small></span>' +
+      '<b>' + esc(f.main) + (f.sub ? '<small>' + esc(f.sub) + '</small>' : '') + '</b></div>';
+  }).join('') || '<div class="hint" style="text-align:center">Add ingredients to scale</div>';
+  var totTxt = totalG > 0 ? (unitSys === 'us' ? (fmtN(totalG / 28.3495, 1) + ' oz (' + Math.round(totalG).toLocaleString('en-US') + ' g)') : (Math.round(totalG).toLocaleString('en-US') + ' g')) : '—';
+  return '<div class="ticket-wrap"><div class="ticket">' +
+    '<div class="t-head">' +
+      '<div class="t-shop">' + esc(bakeryName()) + '</div>' +
+      '<div class="t-title">' + esc(cur.name || 'Scaled Recipe') + '</div>' +
+      '<div class="t-badge">' + fmtN(m, 2) + '× · Yield: ' + fmtN(scYield, 1) + ' ' + esc(cur.yieldUnit || '') + '</div>' +
+      (cur.panNote ? '<div class="t-pan">' + esc(cur.panNote) + '</div>' : '') +
+    '</div>' +
+    '<div class="rule"></div>' +
+    '<div class="t-sec">Scaled Ingredients (' + (unitSys === 'us' ? 'US' : 'Metric') + ')</div>' +
+    rows +
+    (eggNotes.length ? '<div class="t-egg"><b>Egg Tip:</b> Whisk eggs lightly and weigh out ' + esc(eggNotes.join('; ')) + ' for exact texture!</div>' : '') +
+    '<div class="rule"></div>' +
+    '<div class="ln" style="border:0"><span class="nm"><b>Est. Total Weight</b></span><b>' + totTxt + '</b></div>' +
+    '<div class="t-actions">' +
+      '<button type="button" class="btn primary" data-act="save">Save Scaled Recipe</button>' +
+      '<button type="button" class="btn" data-act="copy">Copy Recipe</button>' +
+      '<button type="button" class="btn" data-act="print">Print Bake Card</button>' +
+    '</div>' +
+  '</div></div>';
+}
+
+function renderSavedSelect(){
+  $('savedSel').innerHTML = '<option value="">Load saved…</option>' + saved.map(function(r){ return '<option value="' + esc(r.id) + '"' + (r.id === cur.id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('');
+}
+function renderLimitSelect(){
+  $('limitIng').innerHTML = cur.ings.map(function(ing, i){ return '<option value="' + i + '"' + (i === cur.limitIdx ? ' selected' : '') + '>' + esc(ing.name || ('Item ' + (i + 1))) + ' (' + fmtN(ing.qty, 2) + ' ' + esc(ing.unit) + ')</option>'; }).join('');
+}
+function renderIngRows(){
+  var m = activeMult();
+  $('ingList').innerHTML = cur.ings.length ? cur.ings.map(function(ing, i){
+    var f = formatScaled(num(ing.qty) * m, ing.unit, ing.name);
+    var uOpts = UNITS.map(function(u){ return '<option' + (u === ing.unit ? ' selected' : '') + '>' + u + '</option>'; }).join('');
+    return '<div class="irow" data-i="' + i + '">' +
+      '<input data-f="name" type="text" placeholder="Ingredient name" value="' + esc(ing.name) + '" aria-label="Ingredient name">' +
+      '<input data-f="qty" type="number" min="0" step="any" inputmode="decimal" value="' + num(ing.qty) + '" aria-label="Base quantity">' +
+      '<select data-f="unit" aria-label="Unit">' + uOpts + '</select>' +
+      '<span class="sc-res">' + esc(f.main) + (f.sub ? '<small>' + esc(f.sub) + '</small>' : '') + '</span>' +
+      '<button type="button" class="rm" aria-label="Remove ingredient">×</button></div>';
+  }).join('') : '<div class="empty">No ingredients yet. Add your first ingredient below.</div>';
+}
+function fillScaler(){
+  $('recName').value = cur.name || '';
+  $('baseYield').value = cur.baseYield;
+  $('yieldUnit').value = cur.yieldUnit || '';
+  $('multInput').value = fmtN(cur.mult, 2);
+  $('targetYield').value = fmtN(cur.targetYield || num(cur.baseYield) * num(cur.mult), 2);
+  $('limitQty').value = cur.limitQty || (cur.ings[0] ? cur.ings[0].qty : 100);
+  $('modeSeg').querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.m === cur.mode); });
+  $('paneMult').hidden = cur.mode !== 'mult';
+  $('paneYield').hidden = cur.mode !== 'yield';
+  $('paneLimit').hidden = cur.mode !== 'limit';
+  renderSavedSelect(); renderLimitSelect(); renderIngRows(); updateScaler();
+}
+function updateScaler(persist){
+  var m = activeMult(), scYield = num(cur.baseYield) * m;
+  var rows = $('ingList').querySelectorAll('.irow');
+  rows.forEach(function(r, i){
+    var ing = cur.ings[i], el = r.querySelector('.sc-res');
+    if (!ing || !el) return;
+    var f = formatScaled(num(ing.qty) * m, ing.unit, ing.name);
+    el.innerHTML = esc(f.main) + (f.sub ? '<small>' + esc(f.sub) + '</small>' : '');
+  });
+  $('scaleSub').textContent = fmtN(m, 2) + '× · ' + fmtN(scYield, 1) + ' ' + (cur.yieldUnit || '');
+  $('ingSub').textContent = cur.ings.length + ' item' + (cur.ings.length === 1 ? '' : 's');
+  $('yieldFactorOut').textContent = fmtN(m, 2) + '×';
+  $('targetYieldLbl').textContent = 'Desired Target Yield (' + (cur.yieldUnit || 'units') + ')';
+  var lim = cur.ings[cur.limitIdx] || cur.ings[0];
+  if (lim) {
+    $('limitQtyLbl').textContent = 'Amount on hand (' + lim.unit + ')';
+    $('limitHint').textContent = 'Recipe calls for ' + fmtN(lim.qty, 2) + ' ' + lim.unit + ' → scaling entire recipe by ' + fmtN(m, 2) + '×.';
+  }
+  $('multPresets').querySelectorAll('.chip').forEach(function(b){ b.classList.toggle('on', cur.mode === 'mult' && Math.abs(m - num(b.dataset.x)) < 0.01); });
+  var card = bakeCardHTML();
+  $('receiptDesk').innerHTML = card; $('drawerBody').innerHTML = card;
+  $('mbarText').innerHTML = 'Scale <b>' + fmtN(m, 2) + '×</b> · Yield <b>' + fmtN(scYield, 1) + ' ' + esc(cur.yieldUnit || '') + '</b>';
+  if (persist !== false) jSet(K.draft, cur);
+}
+
+/* Scaler events */
+$('recName').addEventListener('input', function(){ cur.name = $('recName').value; updateScaler(); });
+$('baseYield').addEventListener('input', function(){ cur.baseYield = Math.max(0.25, num($('baseYield').value)); updateScaler(); });
+$('yieldUnit').addEventListener('input', function(){ cur.yieldUnit = $('yieldUnit').value; updateScaler(); });
+$('savedSel').addEventListener('change', function(){
+  var id = $('savedSel').value; if (!id) return;
+  for (var i = 0; i < saved.length; i++) if (saved[i].id === id) { cur = clone(saved[i]); fillScaler(); toast('Loaded "' + cur.name + '"'); break; }
+});
+$('newBlank').addEventListener('click', function(){ cur = blankRecipe(); fillScaler(); toast('Blank formula ready'); $('recName').focus(); });
+$('modeSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  cur.mode = b.dataset.m;
+  $('modeSeg').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  $('paneMult').hidden = cur.mode !== 'mult'; $('paneYield').hidden = cur.mode !== 'yield'; $('paneLimit').hidden = cur.mode !== 'limit';
+  if (cur.mode === 'yield') { cur.targetYield = num(cur.baseYield) * activeMult(); $('targetYield').value = fmtN(cur.targetYield, 2); }
+  if (cur.mode === 'limit') { renderLimitSelect(); var ing = cur.ings[cur.limitIdx] || cur.ings[0]; if (ing) { cur.limitQty = ing.qty; $('limitQty').value = ing.qty; } }
+  updateScaler();
+});
+$('multPresets').addEventListener('click', function(e){
+  var b = e.target.closest('.chip'); if (!b) return;
+  cur.mult = num(b.dataset.x); cur.panNote = ''; $('multInput').value = cur.mult; updateScaler();
+});
+$('multInput').addEventListener('input', function(){ cur.mult = num($('multInput').value); cur.panNote = ''; updateScaler(); });
+$('targetYield').addEventListener('input', function(){ cur.targetYield = num($('targetYield').value); cur.panNote = ''; updateScaler(); });
+$('limitIng').addEventListener('change', function(){
+  cur.limitIdx = +$('limitIng').value;
+  var ing = cur.ings[cur.limitIdx]; if (ing) { cur.limitQty = ing.qty; $('limitQty').value = ing.qty; }
+  updateScaler();
+});
+$('limitQty').addEventListener('input', function(){ cur.limitQty = num($('limitQty').value); cur.panNote = ''; updateScaler(); });
+$('ingList').addEventListener('input', function(e){
+  var t = e.target, row = t.closest('.irow'); if (!row) return;
+  var ing = cur.ings[+row.dataset.i]; if (!ing) return;
+  ing[t.dataset.f] = t.dataset.f === 'qty' ? num(t.value) : t.value;
+  updateScaler();
+});
+$('ingList').addEventListener('change', function(e){
+  var t = e.target, row = t.closest('.irow'); if (!row) return;
+  if (t.dataset.f === 'unit') { cur.ings[+row.dataset.i].unit = t.value; updateScaler(); }
+  renderLimitSelect();
+});
+$('ingList').addEventListener('click', function(e){
+  var b = e.target.closest('.rm'); if (!b) return;
+  cur.ings.splice(+b.closest('.irow').dataset.i, 1); renderIngRows(); renderLimitSelect(); updateScaler();
+});
+$('addIng').addEventListener('click', function(){
+  cur.ings.push(I('', 100, 'g')); renderIngRows(); renderLimitSelect(); updateScaler();
+  var inp = $('ingList').querySelector('.irow:last-child input[data-f="name"]'); if (inp) inp.focus();
+});
+
+/* Suite Integration: Import from Recipe Cost Studio if present */
+function initSuiteImport(){
+  var cr = jGet('bw_cost_recipes', null);
+  if (Array.isArray(cr) && cr.length) {
+    $('importCostBar').hidden = false;
+    $('importCostSel').innerHTML = cr.map(function(r, i){ return '<option value="' + i + '">' + esc(r.name || 'Recipe') + '</option>'; }).join('');
+  }
+}
+$('importCostBtn').addEventListener('click', function(){
+  var cr = jGet('bw_cost_recipes', []), pan = jGet('bw_shared_pantry', []);
+  var r = cr[+$('importCostSel').value]; if (!r) return;
+  function pName(pid){ for (var i = 0; i < pan.length; i++) if (pan[i].id === pid) return pan[i].name; return 'Ingredient'; }
+  cur = blankRecipe();
+  cur.name = r.name || 'Imported Recipe'; cur.baseYield = num(r.yieldQty) || 1; cur.yieldUnit = r.yieldUnit || 'batch';
+  cur.ings = (r.ings || []).map(function(l){ return I(l.custom ? (l.name || 'Custom') : pName(l.pid), num(l.qty) || 1, l.unit || 'g'); });
+  fillScaler(); toast('Imported "' + cur.name + '" from Recipe Cost Studio');
+});
+
+/* Bake Card Actions */
+function onCardAct(e){
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var a = b.dataset.act;
+  if (a === 'save') {
+    if (!cur.name.trim()) { cur.name = 'Untitled Formula'; $('recName').value = cur.name; }
+    var r = clone(cur); if (!r.id) { r.id = uid(); cur.id = r.id; }
+    var idx = -1; saved.forEach(function(x, k){ if (x.id === r.id) idx = k; });
+    if (idx >= 0) saved[idx] = r; else saved.unshift(r);
+    jSet(K.saved, saved); renderSavedSelect(); toast(idx >= 0 ? 'Formula updated' : 'Formula saved'); bwTrack('scl_save');
+  } else if (a === 'copy') {
+    var m = activeMult(), scY = num(cur.baseYield) * m;
+    var lines = cur.ings.map(function(ing){ var f = formatScaled(num(ing.qty) * m, ing.unit, ing.name); return '• ' + ing.name + ': ' + f.main + (f.sub ? ' (' + f.sub + ')' : ''); }).join('\n');
+    copyText((cur.name || 'Scaled Recipe') + ' — ' + fmtN(m, 2) + '× (Yield: ' + fmtN(scY, 1) + ' ' + cur.yieldUnit + ')\n' + (cur.panNote ? cur.panNote + '\n' : '') + '\n' + lines + '\n\n— ' + bakeryName(), 'Scaled recipe copied');
+    bwTrack('scl_copy');
+  } else if (a === 'print') {
+    printDoc('scaler');
+  }
+}
+$('receiptDesk').addEventListener('click', onCardAct); $('drawerBody').addEventListener('click', onCardAct);
+function copyText(txt, ok){
+  function fb(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(ok); } catch(e){ toast('Copy failed'); } document.body.removeChild(ta); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast(ok); }, fb); else fb();
+}
+
+/* ---------- Tab 2: Pan Size & Shape Converter ---------- */
+var PANS = {
+  'Round Cake': [
+    {id:'r4',n:'4" Round',w:4,h:4,d:2,vol:Math.PI*4*2,sh:'round'},
+    {id:'r5',n:'5" Round',w:5,h:5,d:2,vol:Math.PI*6.25*2,sh:'round'},
+    {id:'r6',n:'6" Round',w:6,h:6,d:2,vol:Math.PI*9*2,sh:'round'},
+    {id:'r7',n:'7" Round',w:7,h:7,d:2,vol:Math.PI*12.25*2,sh:'round'},
+    {id:'r8',n:'8" Round',w:8,h:8,d:2,vol:Math.PI*16*2,sh:'round'},
+    {id:'r9',n:'9" Round',w:9,h:9,d:2,vol:Math.PI*20.25*2,sh:'round'},
+    {id:'r10',n:'10" Round',w:10,h:10,d:2,vol:Math.PI*25*2,sh:'round'},
+    {id:'r12',n:'12" Round',w:12,h:12,d:2,vol:Math.PI*36*2,sh:'round'},
+    {id:'r14',n:'14" Round',w:14,h:14,d:2,vol:Math.PI*49*2,sh:'round'}
+  ],
+  'Square': [
+    {id:'s6',n:'6×6" Square',w:6,h:6,d:2,vol:72,sh:'rect'},
+    {id:'s8',n:'8×8" Square',w:8,h:8,d:2,vol:128,sh:'rect'},
+    {id:'s9',n:'9×9" Square',w:9,h:9,d:2,vol:162,sh:'rect'},
+    {id:'s10',n:'10×10" Square',w:10,h:10,d:2,vol:200,sh:'rect'},
+    {id:'s12',n:'12×12" Square',w:12,h:12,d:2,vol:288,sh:'rect'}
+  ],
+  'Rectangle / Sheet': [
+    {id:'q88',n:'8×8" Baking Pan',w:8,h:8,d:2,vol:128,sh:'rect'},
+    {id:'q711',n:'7×11" Rectangle',w:11,h:7,d:2,vol:154,sh:'rect'},
+    {id:'q913',n:'9×13" Rectangle',w:13,h:9,d:2,vol:234,sh:'rect'},
+    {id:'qsht',n:'Quarter Sheet (9×13" × 1")',w:13,h:9,d:1,vol:117,sh:'rect'},
+    {id:'jroll',n:'Jelly Roll (10×15" × 1")',w:15,h:10,d:1,vol:150,sh:'rect'},
+    {id:'hsht',n:'Half Sheet (13×18" × 1")',w:18,h:13,d:1,vol:234,sh:'rect'}
+  ],
+  'Loaf': [
+    {id:'l85',n:'8.5×4.5" Loaf (6-cup)',w:8.5,h:4.5,d:2.5,vol:86.6,sh:'rect'},
+    {id:'l95',n:'9×5" Loaf (8-cup)',w:9,h:5,d:2.75,vol:115.5,sh:'rect'}
+  ],
+  'Bundt': [
+    {id:'b10',n:'10-Cup Bundt (9")',w:9,h:9,d:3.5,vol:144.4,sh:'bundt'},
+    {id:'b12',n:'12-Cup Bundt (10")',w:10,h:10,d:4,vol:173.3,sh:'bundt'}
+  ],
+  'Cupcake / Muffin Tin': [
+    {id:'c12',n:'12-Cup Standard Tin',w:10,h:7,d:1.5,vol:57.8,sh:'cup'},
+    {id:'c24',n:'24-Cup Mini / 2×12 Tin',w:12,h:8,d:1.5,vol:115.5,sh:'cup'}
+  ]
+};
+var panTypes = Object.keys(PANS), lastPanRatio = 1, lastPanNote = '';
+function fillPanTypes(){
+  var opts = panTypes.map(function(t){ return '<option>' + esc(t) + '</option>'; }).join('');
+  $('p1Type').innerHTML = opts; $('p2Type').innerHTML = opts;
+  $('p1Type').value = 'Round Cake'; $('p2Type').value = 'Rectangle / Sheet';
+  fillPanSizes(1, 'r8'); fillPanSizes(2, 'q913');
+}
+function fillPanSizes(which, defId){
+  var t = $('p' + which + 'Type').value, arr = PANS[t] || [];
+  $('p' + which + 'Size').innerHTML = arr.map(function(p){ return '<option value="' + p.id + '">' + esc(p.n) + '</option>'; }).join('');
+  if (defId) $('p' + which + 'Size').value = defId;
+}
+function getPan(which){
+  var arr = PANS[$('p' + which + 'Type').value] || [], id = $('p' + which + 'Size').value;
+  for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+  return arr[0];
+}
+function drawOnePan(p, cx, cy, scale, fill){
+  var rw = Math.max(26, Math.round(p.w * scale)), rh = Math.max(22, Math.round(p.h * scale));
+  if (p.sh === 'round' || p.sh === 'bundt') {
+    var r = Math.round(rw / 2);
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + fill + '" stroke="#5C3D2E" stroke-width="1.8"/>' +
+      (p.sh === 'bundt' ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + Math.round(r * 0.34) + '" fill="#FFFCF4" stroke="#5C3D2E" stroke-width="1.5"/>' : '');
+  }
+  var x = Math.round(cx - rw / 2), y = Math.round(cy - rh / 2);
+  var s = '<rect x="' + x + '" y="' + y + '" width="' + rw + '" height="' + rh + '" rx="5" fill="' + fill + '" stroke="#5C3D2E" stroke-width="1.8"/>';
+  if (p.sh === 'cup') {
+    for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 4; c2++) {
+      s += '<circle cx="' + Math.round(x + rw * (c2 + 0.5) / 4) + '" cy="' + Math.round(y + rh * (r2 + 0.5) / 3) + '" r="4.2" fill="#FFFCF4" stroke="#8C6A4F" stroke-width="1"/>';
+    }
+  }
+  return s;
+}
+function renderPans(){
+  var p1 = getPan(1), p2 = getPan(2);
+  var q1 = Math.max(1, num($('p1Qty').value)), q2 = Math.max(1, num($('p2Qty').value));
+  var v1 = p1.vol * q1, v2 = p2.vol * q2;
+  var ratio = v1 > 0 ? v2 / v1 : 1;
+  lastPanRatio = Math.round(ratio * 100) / 100;
+  lastPanNote = 'Pan: ' + q1 + '× ' + p1.n + ' → ' + q2 + '× ' + p2.n + ' (' + fmtN(lastPanRatio, 2) + '×)';
+  $('p1Cap').textContent = fmtN(v1 / 14.44, 1) + ' cups (' + Math.round(v1) + ' in³)';
+  $('p2Cap').textContent = fmtN(v2 / 14.44, 1) + ' cups (' + Math.round(v2) + ' in³)';
+  $('panMult').textContent = fmtN(lastPanRatio, 2) + '×';
+  var pct = Math.round((ratio - 1) * 100);
+  $('panPct').textContent = pct === 0 ? 'Exact same batter volume' : ((pct > 0 ? '+' : '') + pct + '% batter needed');
+  var adv = '';
+  if (p2.d < p1.d - 0.3 || p2.sh === 'cup') adv = '<b>Bake Adjustment:</b> New pan is shallower — keep the same oven temp and start checking <b>8–12 min early</b>.';
+  else if (p2.d > p1.d + 0.4 || p2.sh === 'bundt') adv = '<b>Bake Adjustment:</b> New pan is deeper — lower oven <b>15–25°F (10–15°C)</b> and add <b>10–18 min</b> bake time.';
+  else if (ratio > 1.15) adv = '<b>Bake Adjustment:</b> Larger batter volume — check <b>5–10 min later</b> than original recipe; rotate halfway.';
+  else if (ratio < 0.85) adv = '<b>Bake Adjustment:</b> Smaller pan — check <b>5–8 min earlier</b> so edges do not dry out.';
+  else adv = '<b>Bake Adjustment:</b> Very similar depth &amp; volume — bake at the original temp and check 3–5 min early.';
+  $('panAdvice').innerHTML = adv;
+
+  var maxDim = Math.max(p1.w, p1.h, p2.w, p2.h, 10);
+  var sc = 96 / maxDim;
+  $('panSvg').innerHTML = '<svg width="360" height="160" viewBox="0 0 360 160" role="img" aria-label="Pan comparison blueprint">' +
+    '<text x="90" y="18" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#8A7766">ORIGINAL · ×' + q1 + '</text>' +
+    drawOnePan(p1, 90, 82, sc, '#F2EBE0') +
+    '<text x="90" y="148" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="11.5" font-weight="700" fill="#2B211B">' + esc(p1.n) + '</text>' +
+    '<text x="180" y="88" text-anchor="middle" font-family="Fraunces,serif" font-size="22" font-weight="800" fill="#A66714">→</text>' +
+    '<text x="270" y="18" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#A66714">NEW PAN · ×' + q2 + '</text>' +
+    drawOnePan(p2, 270, 82, sc, 'rgba(166,103,20,.16)') +
+    '<text x="270" y="148" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="11.5" font-weight="700" fill="#2B211B">' + esc(p2.n) + '</text></svg>';
+}
+$('p1Type').addEventListener('change', function(){ fillPanSizes(1); renderPans(); });
+$('p2Type').addEventListener('change', function(){ fillPanSizes(2); renderPans(); });
+['p1Size','p2Size','p1Qty','p2Qty'].forEach(function(id){ $(id).addEventListener('input', renderPans); });
+$('applyPanBtn').addEventListener('click', function(){
+  cur.mode = 'mult'; cur.mult = lastPanRatio; cur.panNote = lastPanNote;
+  fillScaler(); go('scaler'); toast('Applied ' + fmtN(lastPanRatio, 2) + '× pan scale to Recipe Scaler'); bwTrack('scl_apply_pan');
+});
+
+/* ---------- Tab 3: Baker's Percentage Studio ---------- */
+var BREAD_PRESETS = {
+  sourdough: { title:'Country Sourdough', f2:15, f3:5, water:75, start:20, sh:100, yeast:0, salt:2, fat:0, sug:0, mix:0 },
+  focaccia:  { title:'High-Hydration Focaccia', f2:0, f3:0, water:82, start:0, sh:100, yeast:1, salt:2.2, fat:6, sug:0, mix:0 },
+  brioche:   { title:'Enriched Brioche', f2:0, f3:0, water:62, start:0, sh:100, yeast:1.5, salt:2, fat:25, sug:12, mix:0 }
+};
+var bkMode = 'flour', bkTitle = 'Country Sourdough';
+function calcBread(){
+  var f2 = Math.min(100, Math.max(0, num($('bkF2').value)));
+  var f3 = Math.min(100 - f2, Math.max(0, num($('bkF3').value)));
+  var f1 = Math.max(0, 100 - f2 - f3);
+  $('bkF1').value = f1;
+  var water = num($('bkWater').value), start = num($('bkStart').value), sh = num($('bkStartHydr').value);
+  var yeast = num($('bkYeast').value), salt = num($('bkSalt').value);
+  var fat = num($('bkFat').value), sug = num($('bkSug').value), mix = num($('bkMix').value);
+  var totalPct = 100 + water + start + yeast + salt + fat + sug + mix;
+
+  var flourG = 1000, pieces = 2;
+  if (bkMode === 'loaf') {
+    pieces = Math.max(1, num($('bkLoafCnt').value));
+    var targetDough = pieces * Math.max(50, num($('bkLoafG').value));
+    flourG = targetDough / (totalPct / 100);
+  } else {
+    flourG = Math.max(50, num($('bkFlourG').value));
+    pieces = Math.max(1, num($('bkPieces').value));
+  }
+  var gF1 = flourG * f1 / 100, gF2 = flourG * f2 / 100, gF3 = flourG * f3 / 100;
+  var gW = flourG * water / 100, gSt = flourG * start / 100;
+  var gY = flourG * yeast / 100, gSa = flourG * salt / 100;
+  var gFat = flourG * fat / 100, gSug = flourG * sug / 100, gMix = flourG * mix / 100;
+  var totalG = flourG + gW + gSt + gY + gSa + gFat + gSug + gMix;
+  // True effective hydration factoring starter flour & water
+  var stFlour = gSt / (1 + sh / 100), stWater = gSt - stFlour;
+  var effHydr = (flourG + stFlour) > 0 ? ((gW + stWater) / (flourG + stFlour) * 100) : 0;
+
+  var rows = [];
+  if (f1 > 0) rows.push(['Bread / White Flour', f1, gF1]);
+  if (f2 > 0) rows.push(['Whole Wheat Flour', f2, gF2]);
+  if (f3 > 0) rows.push(['Rye / Specialty Flour', f3, gF3]);
+  rows.push(['Water / Liquid', water, gW]);
+  if (start > 0) rows.push(['Levain / Starter (' + sh + '% hydr)', start, gSt]);
+  if (yeast > 0) rows.push(['Instant Yeast', yeast, gY]);
+  if (salt > 0) rows.push(['Fine Sea Salt', salt, gSa]);
+  if (fat > 0) rows.push(['Oil / Butter', fat, gFat]);
+  if (sug > 0) rows.push(['Sugar / Honey', sug, gSug]);
+  if (mix > 0) rows.push(['Mix-ins / Inclusions', mix, gMix]);
+
+  $('bkWaterVal').textContent = water + '%'; $('bkStartVal').textContent = start + '%';
+  $('bkHydr').textContent = effHydr.toFixed(1) + '%';
+  $('bkHydrSub').textContent = start > 0 ? ('incl. ' + Math.round(stFlour) + 'g flour + ' + Math.round(stWater) + 'g water in starter') : 'direct dough (no levain)';
+  $('bkTotal').textContent = Math.round(totalG).toLocaleString('en-US') + ' g';
+  $('bkTotalOz').textContent = fmtN(totalG / 28.3495, 1) + ' oz';
+  $('bkLoaf').textContent = Math.round(totalG / pieces).toLocaleString('en-US') + ' g';
+  $('bkLoafSub').textContent = (pieces === 1 ? '1 loaf / piece' : pieces + ' loaves / pieces');
+  $('bkFormulaTitle').textContent = bkTitle;
+  $('bkTable').innerHTML = rows.map(function(r){
+    return '<tr><td><b>' + esc(r[0]) + '</b></td><td class="n">' + fmtN(r[1], 1) + '%</td><td class="n">' + (r[2] < 20 ? fmtN(r[2], 1) : Math.round(r[2])) + ' g</td><td class="n">' + fmtN(r[2] / 28.3495, 2) + ' oz</td></tr>';
+  }).join('') + '<tr style="background:var(--sec)"><td><b>Total Dough</b></td><td class="n"><b>' + fmtN(totalPct, 1) + '%</b></td><td class="n"><b>' + Math.round(totalG) + ' g</b></td><td class="n"><b>' + fmtN(totalG / 28.3495, 1) + ' oz</b></td></tr>';
+  return { title:bkTitle, effHydr:effHydr, totalG:totalG, pieces:pieces, rows:rows };
+}
+$('breadPresets').addEventListener('click', function(e){
+  var b = e.target.closest('[data-bp]'); if (!b) return;
+  var p = BREAD_PRESETS[b.dataset.bp]; if (!p) return;
+  bkTitle = p.title;
+  $('bkF2').value = p.f2; $('bkF3').value = p.f3; $('bkWater').value = p.water; $('bkStart').value = p.start;
+  $('bkStartHydr').value = p.sh; $('bkYeast').value = p.yeast; $('bkSalt').value = p.salt; $('bkFat').value = p.fat; $('bkSug').value = p.sug; $('bkMix').value = p.mix;
+  $('breadPresets').querySelectorAll('.chip').forEach(function(x){ x.classList.toggle('on', x === b); });
+  calcBread();
+});
+$('bkModeSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  bkMode = b.dataset.bm;
+  $('bkModeSeg').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  $('bkFlourWrap').hidden = bkMode !== 'flour'; $('bkLoafWrap').hidden = bkMode !== 'loaf';
+  calcBread();
+});
+['bkFlourG','bkPieces','bkLoafCnt','bkLoafG','bkF2','bkF3','bkWater','bkStart','bkStartHydr','bkYeast','bkSalt','bkFat','bkSug','bkMix'].forEach(function(id){ $(id).addEventListener('input', calcBread); });
+$('breadCopy').addEventListener('click', function(){
+  var b = calcBread();
+  var txt = b.title + ' — ' + b.effHydr.toFixed(1) + '% True Hydration (' + Math.round(b.totalG) + 'g total · ' + b.pieces + ' × ' + Math.round(b.totalG / b.pieces) + 'g)\n\n' +
+    b.rows.map(function(r){ return '• ' + r[0] + ': ' + (r[2] < 20 ? fmtN(r[2], 1) : Math.round(r[2])) + ' g (' + fmtN(r[1], 1) + '%)'; }).join('\n') + '\n\n— ' + bakeryName();
+  copyText(txt, 'Bread formula copied'); bwTrack('scl_copy_bread');
+});
+$('bkPrint').addEventListener('click', function(){ printDoc('bread'); });
+
+/* ---------- Tab 4: Density Converter & Oven Temps ---------- */
+function renderConvert(){
+  var d = DENS[+$('cvIng').value][1], amt = num($('cvAmt').value), u = $('cvUnit').value;
+  var g = 0;
+  if (u === 'g') g = amt; else if (u === 'oz') g = amt * 28.3495; else if (u === 'lb') g = amt * 453.592;
+  else if (u === 'cup') g = amt * d; else if (u === 'tbsp') g = amt * d / 16; else if (u === 'tsp') g = amt * d / 48;
+  else if (u === 'mL') g = amt * d / 240;
+  var cups = g / d, ml = cups * 240;
+  $('cvGrid').innerHTML =
+    '<div class="cv-tile"><div class="cl">Grams</div><div class="cv">' + fmtN(g, 1) + ' g</div></div>' +
+    '<div class="cv-tile"><div class="cl">Ounces</div><div class="cv">' + fmtN(g / 28.3495, 2) + ' oz</div></div>' +
+    '<div class="cv-tile"><div class="cl">Pounds</div><div class="cv">' + fmtN(g / 453.592, 2) + ' lb</div></div>' +
+    '<div class="cv-tile"><div class="cl">US Cups</div><div class="cv">' + fmtFrac(cups) + ' c</div></div>' +
+    '<div class="cv-tile"><div class="cl">Tablespoons</div><div class="cv">' + fmtN(cups * 16, 1) + ' tbsp</div></div>' +
+    '<div class="cv-tile"><div class="cl">Milliliters</div><div class="cv">' + Math.round(ml) + ' mL</div></div>';
+}
+$('cvIng').innerHTML = DENS.map(function(d, i){ return '<option value="' + i + '">' + esc(d[0]) + ' (' + d[1] + ' g/cup)</option>'; }).join('');
+['cvIng','cvAmt','cvUnit'].forEach(function(id){ $(id).addEventListener('input', renderConvert); });
+
+function updateOven(from){
+  var f, c;
+  if (from === 'c') { c = num($('ovC').value); f = Math.round(c * 9 / 5 + 32); $('ovF').value = f; }
+  else { f = num($('ovF').value); c = Math.round((f - 32) * 5 / 9); $('ovC').value = c; }
+  var gas = f < 285 ? '1' : f < 310 ? '2' : f < 335 ? '3' : f < 365 ? '4' : f < 390 ? '5' : f < 415 ? '6' : f < 440 ? '7' : f < 465 ? '8' : '9';
+  $('ovGas').textContent = 'Gas Mark ' + gas;
+  $('ovConv').innerHTML = '<span>🔥</span><span><b>Convection / Fan Oven Adjustment:</b> Set to <b>' + (f - 25) + '°F / ' + (c - 15) + '°C</b> (−25°F / −15°C) and check your bake <b>20% earlier</b>.</span>';
+}
+$('ovF').addEventListener('input', function(){ updateOven('f'); });
+$('ovC').addEventListener('input', function(){ updateOven('c'); });
+
+/* ---------- Print ---------- */
+var printMode = 'scaler';
+function buildPrint(){
+  if (printMode === 'bread') {
+    var b = calcBread();
+    var rws = b.rows.map(function(r){ return '<tr><td><b>' + esc(r[0]) + '</b></td><td class="n">' + fmtN(r[1], 1) + '%</td><td class="n">' + (r[2] < 20 ? fmtN(r[2], 1) : Math.round(r[2])) + ' g</td><td class="n">' + fmtN(r[2] / 28.3495, 2) + ' oz</td></tr>'; }).join('');
+    $('printSheet').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:8px"><div><div style="font:600 11px var(--fb);letter-spacing:.18em;text-transform:uppercase">BakeWise · Artisan Baker\'s % Formula</div><h1>' + esc(b.title) + '</h1></div><div style="text-align:right"><b>' + esc(bakeryName()) + '</b><br>' + new Date().toLocaleDateString() + '</div></div>' +
+      '<p><b>True Effective Hydration:</b> ' + b.effHydr.toFixed(1) + '% · <b>Total Dough:</b> ' + Math.round(b.totalG) + ' g · <b>Pieces:</b> ' + b.pieces + ' × ' + Math.round(b.totalG / b.pieces) + ' g</p>' +
+      '<h2>Formula Table</h2><table><thead><tr><th>Ingredient</th><th class="n">Baker\'s %</th><th class="n">Grams</th><th class="n">Ounces</th></tr></thead><tbody>' + rws + '</tbody></table>';
+    return;
+  }
+  var m = activeMult(), scY = num(cur.baseYield) * m;
+  var rows = cur.ings.map(function(ing){
+    var f = formatScaled(num(ing.qty) * m, ing.unit, ing.name);
+    return '<tr><td><b>' + esc(ing.name) + '</b></td><td class="n">' + fmtN(ing.qty, 2) + ' ' + esc(ing.unit) + '</td><td class="n"><b>' + esc(f.main) + '</b>' + (f.sub ? ' (' + esc(f.sub) + ')' : '') + '</td></tr>';
+  }).join('');
+  $('printSheet').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:8px"><div><div style="font:600 11px var(--fb);letter-spacing:.18em;text-transform:uppercase">BakeWise · Scaled Kitchen Bake Card</div><h1>' + esc(cur.name || 'Scaled Recipe') + '</h1></div><div style="text-align:right"><b>' + esc(bakeryName()) + '</b><br>' + new Date().toLocaleDateString() + '</div></div>' +
+    '<p><b>Scale Factor:</b> ' + fmtN(m, 2) + '× · <b>Scaled Yield:</b> ' + fmtN(scY, 1) + ' ' + esc(cur.yieldUnit) + (cur.panNote ? ' · ' + esc(cur.panNote) : '') + '</p>' +
+    '<h2>Scaled Ingredients</h2><table><thead><tr><th>Ingredient</th><th class="n">Original</th><th class="n">Scaled</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+function printDoc(m){ printMode = m; buildPrint(); bwTrack('scl_print_' + m); setTimeout(function(){ window.print(); }, 60); }
+window.addEventListener('beforeprint', buildPrint);
+
+/* mobile drawer */
+function drawer(o){ $('drawer').classList.toggle('open', o); $('mbarBtn').textContent = o ? 'Bake Card ▼' : 'Bake Card ▲'; }
+$('mbarBtn').addEventListener('click', function(){ drawer(!$('drawer').classList.contains('open')); });
+$('drawerScrim').addEventListener('click', function(){ drawer(false); });
+$('drawerClose').addEventListener('click', function(){ drawer(false); });
+
+/* ---------- navigation ---------- */
+function go(v){
+  view = v; document.body.dataset.view = v;
+  document.querySelectorAll('.view').forEach(function(s){ s.classList.toggle('active', s.id === 'view-' + v); });
+  document.querySelectorAll('.navb').forEach(function(b){ b.classList.toggle('on', b.dataset.view === v); });
+  if (v === 'pans') renderPans();
+  if (v === 'bakers') calcBread();
+  if (v === 'convert') { renderConvert(); updateOven('f'); }
+  if (v === 'scaler') updateScaler(false);
+  drawer(false); window.scrollTo(0, 0); bwTrack('scl_view_' + v);
+}
+document.querySelectorAll('.navb').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.view); }); });
+
+/* ---------- theme / accent / unit system ---------- */
+function hexRgba(h, a){ var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function setAccent(hex, save){
+  var s = document.documentElement.style;
+  s.setProperty('--accent', hex); s.setProperty('--accent-soft', hexRgba(hex, 0.10)); s.setProperty('--accent-border', hexRgba(hex, 0.28));
+  var n = parseInt(hex.slice(1), 16), mx = function(v){ return Math.round(v + (255 - v) * 0.38); };
+  s.setProperty('--accent-lift', 'rgb(' + mx(n >> 16) + ',' + mx((n >> 8) & 255) + ',' + mx(n & 255) + ')');
+  if (save) lsSet(K.accent, hex);
+  document.querySelectorAll('.sw').forEach(function(b){ b.classList.toggle('on', b.dataset.hex.toLowerCase() === hex.toLowerCase()); });
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', hex);
+}
+function setTheme(t, save){
+  document.documentElement.setAttribute('data-theme', t); if (save) lsSet(K.theme, t);
+  var ic = t === 'dark' ? '#i-sun' : '#i-moon';
+  document.querySelectorAll('#themeBtn use,#themeBtnM use').forEach(function(u){ u.setAttribute('href', ic); });
+}
+function setUnit(u){
+  unitSys = u === 'us' ? 'us' : 'metric'; lsSet(K.unit, unitSys);
+  $('unitSel').value = unitSys; $('unitBtnM').textContent = unitSys === 'us' ? 'oz / °F' : 'g / °C';
+  updateScaler(false);
+}
+function toggleTheme(){ setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); }
+$('themeBtn').addEventListener('click', toggleTheme); $('themeBtnM').addEventListener('click', toggleTheme);
+$('unitSel').addEventListener('change', function(){ setUnit($('unitSel').value); });
+$('unitBtnM').addEventListener('click', function(){ setUnit(unitSys === 'metric' ? 'us' : 'metric'); });
+
+/* ---------- settings + backup (BWSCAL1:) ---------- */
+$('swatches').innerHTML = ACCENTS.map(function(a){ return '<button type="button" class="sw" title="' + a[0] + '" aria-label="' + a[0] + '" data-hex="' + a[1] + '" style="background:' + a[1] + '"></button>'; }).join('') + '<input type="color" class="sw-custom" id="accCustom" value="#A66714" aria-label="Custom accent color">';
+$('swatches').addEventListener('click', function(e){ var b = e.target.closest('.sw'); if (b) setAccent(b.dataset.hex, true); });
+$('accCustom').addEventListener('input', function(){ setAccent($('accCustom').value, true); });
+function openSet(){
+  $('setBakery').value = lsGet(K.bakery, '') || '';
+  $('setBakery').placeholder = lsGet('bw_cost_bakery_name', '') || lsGet('bw_cake_bakery_name', '') || lsGet('bw_ord_bakery_name', '') || lsGet(K.user, '') || 'Your bakery';
+  $('setLic').textContent = 'Licensed to ' + (lsGet(K.user, '') || 'this device') + ' · key ' + (lsGet(K.code, '') || '—');
+  $('bkCode').value = ''; $('setModal').classList.add('open');
+}
+$('setBtn').addEventListener('click', openSet); $('setBtnM').addEventListener('click', openSet);
+$('setClose').addEventListener('click', function(){ $('setModal').classList.remove('open'); });
+$('setBakery').addEventListener('input', function(){ lsSet(K.bakery, $('setBakery').value.trim()); updateScaler(false); });
+function exportCode(){
+  var data = { v:1, saved:saved, draft:cur, unit:unitSys, theme:document.documentElement.getAttribute('data-theme'), accent:lsGet(K.accent, ''), bakery:lsGet(K.bakery, ''), license:{ key:lsGet(K.key, ''), code:lsGet(K.code, ''), user:lsGet(K.user, '') } };
+  return 'BWSCAL1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+$('bkExport').addEventListener('click', function(){ $('bkCode').value = exportCode(); toast('Backup code generated'); bwTrack('scl_backup_export'); });
+$('bkCopy').addEventListener('click', function(){ if (!$('bkCode').value) $('bkCode').value = exportCode(); copyText($('bkCode').value, 'Backup code copied'); });
+$('bkImport').addEventListener('click', function(){
+  var t = $('bkCode').value.trim();
+  if (t.indexOf('BWSCAL1:') !== 0) { toast('Paste a code that starts with BWSCAL1:'); return; }
+  try {
+    var d = JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))));
+    if (!Array.isArray(d.saved)) throw new Error('bad');
+    if (!confirm('Replace your saved formulas with this backup?')) return;
+    jSet(K.saved, d.saved);
+    if (d.draft && Array.isArray(d.draft.ings)) jSet(K.draft, d.draft); else lsDel(K.draft);
+    if (d.unit) lsSet(K.unit, d.unit); if (d.theme) lsSet(K.theme, d.theme); if (d.accent) lsSet(K.accent, d.accent); lsSet(K.bakery, d.bakery || '');
+    if (d.license && d.license.key) { lsSet(K.key, d.license.key); lsSet(K.code, d.license.code || d.license.key); lsSet(K.user, d.license.user || ''); }
+    toast('Backup restored'); bwTrack('scl_backup_import'); setTimeout(function(){ location.reload(); }, 700);
+  } catch(e){ toast('That backup code could not be read'); }
+});
+$('deact').addEventListener('click', function(){ if (!confirm('Deactivate BakeWise Scaler on this device? Your saved formulas stay intact.')) return; lsDel(K.key); lsDel(K.code); lsDel(K.user); location.reload(); });
+
+/* ---------- activation ---------- */
+var KEYS = ['3917bws8h4d','4821bwp9m3k','emirmaster'];
+var MASTER = ['4821BWP9M3K','EMIRMASTER'];
+function validKey(k){ return KEYS.indexOf(String(k || '').trim().toLowerCase()) >= 0; }
+function hubOK(){ return MASTER.indexOf(lsGet('bw_pro_activation_key', '').trim().toUpperCase()) >= 0 || MASTER.indexOf(lsGet(K.key, '').trim().toUpperCase()) >= 0; }
+function applyHub(){ var ok = hubOK(); $('hubBackBtn').hidden = !ok; $('hubBackBtnM').hidden = !ok; }
+function applyLicense(){ $('licPill').textContent = 'Licensed · ' + (lsGet(K.user, '') || 'BakeWise'); applyHub(); }
+function canonKey(k){ k = String(k).trim(); for (var i = 0; i < MASTER.length; i++) if (MASTER[i].toLowerCase() === k.toLowerCase()) return MASTER[i]; return k.toUpperCase(); }
+$('gNext').addEventListener('click', function(){
+  var k = $('gKey').value;
+  if (!validKey(k)) { $('gErr').textContent = 'That key was not recognised. Please check it and try again.'; return; }
+  var ck = canonKey(k); lsSet(K.key, ck); lsSet(K.code, ck); $('gErr').textContent = '';
+  $('gStep1').hidden = true; $('gStep2').hidden = false;
+  var prev = lsGet('bw_cost_bakery_name', '') || lsGet('bw_cake_bakery_name', '') || lsGet('bw_ord_bakery_name', '');
+  if (prev && !$('gName').value) $('gName').value = prev;
+  $('gName').focus(); bwTrack('scl_activation_key_ok');
+});
+$('gKey').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('gNext').click(); });
+$('gName').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('gDone').click(); });
+$('gDone').addEventListener('click', function(){
+  var n = $('gName').value.trim(); if (!n) { $('gErr2').textContent = 'Please add your name or bakery name.'; return; }
+  lsSet(K.user, n); if (!lsGet(K.bakery, '')) lsSet(K.bakery, n);
+  $('gate').classList.remove('open'); applyLicense(); updateScaler(false); toast('Welcome, ' + n + '!'); bwTrack('scl_activation_complete');
+});
+function gateInit(){
+  var k = lsGet(K.key, '');
+  if (validKey(k) && lsGet(K.user, '')) { $('gate').classList.remove('open'); return; }
+  $('gate').classList.add('open');
+  if (validKey(k)) { $('gStep1').hidden = true; $('gStep2').hidden = false; }
+}
+
+/* ---------- PWA icon (Honey Caramel balance scale) ---------- */
+function makeIcon(){
+  try {
+    var c = document.createElement('canvas'); c.width = c.height = 180; var x = c.getContext('2d');
+    x.fillStyle = '#A66714'; x.fillRect(0, 0, 180, 180);
+    x.fillStyle = 'rgba(255,248,235,.14)'; x.beginPath(); x.arc(150, 30, 70, 0, 7); x.fill();
+    x.strokeStyle = '#FFF4E3'; x.lineWidth = 7.5; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(90, 34); x.lineTo(90, 146); x.moveTo(54, 146); x.lineTo(126, 146); x.moveTo(38, 62); x.lineTo(142, 62); x.stroke();
+    x.beginPath(); x.moveTo(38, 62); x.lineTo(22, 104); x.lineTo(54, 104); x.closePath(); x.stroke();
+    x.beginPath(); x.moveTo(142, 62); x.lineTo(126, 104); x.lineTo(158, 104); x.closePath(); x.stroke();
+    var l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.sizes = '180x180'; l.href = c.toDataURL('image/png'); document.head.appendChild(l);
+    var f = document.createElement('link'); f.rel = 'icon'; f.type = 'image/png'; f.href = l.href; document.head.appendChild(f);
+  } catch(e){}
+}
+
+/* ---------- boot ---------- */
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { $('setModal').classList.remove('open'); drawer(false); } });
+$('setModal').addEventListener('click', function(e){ if (e.target === $('setModal')) $('setModal').classList.remove('open'); });
+(function(){
+  var t = lsGet(K.theme, 'light'); setTheme(t === 'dark' ? 'dark' : 'light', false);
+  var a = lsGet(K.accent, ''); setAccent(/^#[0-9a-f]{6}$/i.test(a) ? a : '#A66714', false); if (/^#[0-9a-f]{6}$/i.test(a)) $('accCustom').value = a;
+  setUnit(unitSys);
+  makeIcon(); initSuiteImport(); fillPanTypes(); fillScaler(); renderPans(); calcBread(); renderConvert(); updateOven('f'); applyLicense(); gateInit();
+  bwTrack('scl_app_open');
+})();
+})();
+</script>
+</body>
+</html>

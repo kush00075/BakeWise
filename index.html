@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BakeWise Pro — Complete Home Bakery OS</title>
+<meta name="description" content="All 4 BakeWise studios unlocked in one master hub — Recipe Costing, Cake Quotes, Order & Baking Calendar, Recipe Scaler, Monthly P&L and Cottage Food Labels.">
+<meta name="theme-color" content="#5C3D2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BakeWise Pro">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-97M28F1LK6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-97M28F1LK6');
+function bwTrack(ev, p){ try { gtag('event', ev, p || {}); } catch (e) {} }
+</script>
+<style>
+:root{
+  --bg:#FAF7F2; --side:#F2EBE0; --card:#FFFFFF; --sec:#F2EBE0; --bd:#E6DDD0;
+  --ink:#231A15; --mut:#78685C;
+  --accent:#5C3D2E; --accent-on:#FFFFFF; --accent-soft:rgba(92,61,46,.10); --accent-border:rgba(92,61,46,.28);
+  --good:#3E6B4E; --warn:#C47B1B; --bad:#B9382C;
+  --shadow:0 4px 20px rgba(35,26,21,.05);
+  --paper:#FFFCF4; --paper-ink:#2B211B; --paper-mut:#8A7766; --paper-rule:#CDBFAE;
+  --fd:'Fraunces',Georgia,serif; --fb:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
+  --tabh:56px; --mbarh:54px;
+}
+[data-theme="dark"]{
+  --bg:#181310; --side:#201915; --card:#271F1B; --sec:#332924; --bd:#43362F;
+  --ink:#F6EFE6; --mut:#B5A598; --accent:#5C3D2E; --accent-on:#FFFFFF; --shadow:0 4px 20px rgba(0,0,0,.35);
+  --accent-hi:var(--accent-lift,#D4A98E); --good:#6EC28B; --warn:#EAA949; --bad:#F2796E;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;min-width:0;max-width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--fm);font-variant-numeric:tabular-nums}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- shell ---------- */
+.app{display:block}
+.rail{display:none}
+.mtop{position:sticky;top:0;z-index:800;display:flex;align-items:center;gap:8px;min-height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:var(--side);border-bottom:1px solid var(--bd);flex-wrap:nowrap;overflow:hidden}
+.mtop .brand-m{display:flex;align-items:center;gap:8px;font:800 19px var(--fd);flex:1 1 auto;min-width:0;white-space:nowrap}
+.mtop .actions{display:flex;align-items:center;gap:6px;flex:none}
+.bm{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.bm svg{width:21px;height:21px}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;padding:0}
+.pill-btn{height:34px;border-radius:999px;border:1px solid var(--bd);background:var(--card);padding:0 11px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--ink)}
+.main{padding:16px 14px calc(var(--tabh) + var(--mbarh) + 28px + env(safe-area-inset-bottom));min-width:0}
+body:not([data-view="hub"]) .main{padding-bottom:calc(var(--tabh) + 28px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:900;display:grid;grid-template-columns:repeat(4,1fr);background:var(--side);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .navb{position:relative;min-height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--mut)}
+.tabbar .navb.on{color:var(--accent-hi,var(--accent))}
+.tabbar .navb.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--accent)}
+.mbar{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));z-index:880;height:var(--mbarh);display:none;align-items:center;gap:8px;padding:0 12px;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -6px 18px rgba(35,26,21,.08)}
+body[data-view="hub"] .mbar{display:flex}
+.mbar .txt{flex:1;min-width:0;font:500 12.5px var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .txt b{font-weight:600}
+
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.page-h h2{font-size:28px;line-height:1.1}
+.page-h p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.eyebrow{font:600 11px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-hi,var(--accent))}
+
+/* ---------- cards & controls ---------- */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--shadow)}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>span,.lbl{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+.fld input,.fld select,.fld textarea{width:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--bd);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--accent-border);background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.hint{font-size:12.5px;color:var(--mut)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:0 13px;min-height:34px;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.chip.on,.chip:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hi,var(--accent))}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.kpi.good::before{background:var(--good)}
+.kpi.warn::before{background:var(--warn)}
+.kpi .v{font:800 25px/1.15 var(--fd);margin-top:3px}
+.kpi .l{font-size:11.5px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+.kpi .s{font-size:11.5px;color:var(--mut);margin-top:2px;font-family:var(--fm)}
+
+/* ---------- Studio Launcher Grid ---------- */
+.split{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.receipt-col{display:none}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.scard{padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;border-top:4px solid var(--st-c,var(--accent))}
+.scard .stop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.scard .sic{width:42px;height:42px;border-radius:12px;background:var(--st-c,var(--accent));color:#fff;display:grid;place-items:center;flex:none}
+.scard .sic svg{width:23px;height:23px}
+.scard .sbadge{font:700 11px var(--fm);padding:3px 9px;border-radius:999px;background:var(--sec);color:var(--mut);white-space:nowrap}
+.scard h3{font-size:19px;line-height:1.18}
+.scard p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.42}
+.scard .sopen{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border-radius:10px;background:var(--st-c,var(--accent));color:#fff;font-weight:600;font-size:13.5px;text-decoration:none}
+.scard .sopen:hover{filter:brightness(1.08)}
+
+/* ---------- Paper Daily Bakery Ledger ---------- */
+.ticket-wrap{filter:drop-shadow(0 6px 14px rgba(35,26,21,.14));margin-bottom:12px}
+.ticket{position:relative;background:var(--paper);color:var(--paper-ink);padding:15px 17px 18px;--good:#3E6B4E;--warn:#B06A10;--bad:#B9382C;border-radius:5px 5px 0 0;background-image:repeating-linear-gradient(0deg,rgba(150,120,80,.035) 0 1px,transparent 1px 3px)}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:radial-gradient(circle at 6px 0,var(--paper) 5.5px,transparent 6px) repeat-x;background-size:12px 7px}
+.t-head{text-align:center}
+.t-shop{font:600 10.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-mut)}
+.t-title{font:700 20px/1.2 var(--fd);margin:4px 0 2px;overflow-wrap:anywhere}
+.t-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;background:rgba(62,107,78,.12);border:1px solid rgba(62,107,78,.35);color:#3E6B4E;font:700 11px var(--fm);margin-top:4px}
+.rule{border-top:1.5px dashed var(--paper-rule);margin:9px 0}
+.ln{display:flex;justify-content:space-between;gap:10px;font:400 12.5px var(--fm);padding:2.5px 0;font-variant-numeric:tabular-nums}
+.ln small{display:block;color:var(--paper-mut);font-size:11px}
+.ln b{font-weight:600;white-space:nowrap}
+.t-sec{font:700 10px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-mut);margin-bottom:2px}
+.t-big{font:800 32px/1.05 var(--fd);color:#3E6B4E;margin:2px 0}
+.t-big.neg{color:#B9382C}
+.t-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.t-actions .btn{width:100%;min-height:38px;padding:0 8px}
+.t-actions .btn.primary{grid-column:1 / -1}
+.t-actions .btn:not(.primary){background:#fff;color:#2B211B;border-color:var(--paper-rule)}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:950;pointer-events:none}
+.drawer .scrim{position:absolute;inset:0;background:rgba(24,19,16,.5);opacity:0;transition:.3s}
+.drawer .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.drawer.open{pointer-events:auto}
+.drawer.open .scrim{opacity:1}
+.drawer.open .sheet{transform:none}
+.drawer .grab{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}
+
+/* ---------- Finances / Vault / Sync ---------- */
+.tx-form{display:grid;grid-template-columns:130px 142px minmax(0,1.5fr) minmax(0,1.1fr) 110px auto;gap:8px;align-items:end}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+td:first-child{white-space:normal;min-width:130px}
+th{font:700 11px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--sec)}
+td.n,th.n{text-align:right}
+td.n{font-family:var(--fm);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.amt-in{color:var(--good);font-weight:700}
+.amt-ex{color:var(--bad);font-weight:700}
+.rm{flex:0 0 32px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--card);font-size:18px;line-height:1;color:var(--mut);padding:0}
+.rm:hover{color:var(--bad);border-color:var(--bad)}
+
+/* Cottage Food Label Preview */
+.lbl-preview{background:#FFFCF4;color:#231A15;border:2px solid #5C3D2E;border-radius:10px;padding:16px 18px;box-shadow:inset 0 0 0 4px #FFFCF4,inset 0 0 0 5px rgba(92,61,46,.32);font-family:var(--fb)}
+.lbl-preview .lp-shop{text-align:center;font:700 10.5px var(--fm);letter-spacing:.18em;text-transform:uppercase;color:#78685C}
+.lbl-preview .lp-name{text-align:center;font:800 22px/1.15 var(--fd);margin:4px 0 2px;color:#231A15}
+.lbl-preview .lp-wt{text-align:center;font:600 12px var(--fm);color:#5C3D2E;margin-bottom:8px}
+.lbl-preview .lp-rule{border-top:1.5px dashed #CDBFAE;margin:8px 0}
+.lbl-preview .lp-ing{font-size:12px;line-height:1.42}
+.lbl-preview .lp-all{font-size:12px;font-weight:700;color:#B9382C;margin-top:6px}
+.lbl-preview .lp-foot{display:flex;justify-content:space-between;gap:8px;font:500 10.5px var(--fm);color:#78685C;margin-top:8px;flex-wrap:wrap}
+.lbl-preview .lp-cottage{font-size:10px;font-style:italic;color:#6b5b4f;margin-top:6px;text-align:center}
+.all-checks{display:flex;flex-wrap:wrap;gap:8px 14px;padding:6px 0}
+.all-checks label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+.all-checks input{width:16px;height:16px;accent-color:var(--accent);padding:0;margin:0}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(24,19,16,.55);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.mbox{width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mbox h3{font-size:24px;margin-bottom:4px}
+.mbox .lead{color:var(--mut);margin:0 0 16px;font-size:14px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--bd);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sw-custom{width:44px;height:38px;padding:2px;border-radius:10px}
+.sect{border-top:1px dashed var(--bd);margin-top:18px;padding-top:16px}
+.sect h4{margin:0 0 8px;font:700 15px var(--fb)}
+textarea.code{width:100%;min-height:84px;font:12px var(--fm);resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--mbarh) + 24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:1200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#printSheet{display:none}
+
+/* ---------- mobile ---------- */
+@media (max-width: 960px){
+  input,select,textarea{font-size:16px!important}
+  .grid2,.grid3,.sgrid,.tx-form{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page-h h2{font-size:24px}
+  .btn{min-height:46px}
+  .btn.sm{min-height:40px}
+  .chip{min-height:38px}
+  .mbox{padding:20px}
+  .modal{align-items:flex-end;padding:0}
+  .mbox{border-radius:20px 20px 0 0;max-height:92vh}
+  .receipt-col{display:none!important}
+}
+/* ---------- desktop ---------- */
+@media (min-width: 960px){
+  .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+  .mtop,.tabbar,.mbar{display:none!important}
+  .rail{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--bd);padding:22px 14px 16px}
+  .main{padding:26px 30px}
+  body:not([data-view="hub"]) .main{padding-bottom:28px}
+  .toast{bottom:28px}
+  .receipt-col{display:block}
+  .modal{align-items:center;padding:16px}
+}
+@media (min-width: 1100px){
+  .split{grid-template-columns:minmax(0,1fr) 355px;align-items:start}
+  .receipt-col{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;padding:0 2px 10px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+}
+.rail .brand{display:flex;align-items:center;gap:11px;padding:0 6px 18px}
+.rail .brand .bm{width:42px;height:42px;border-radius:13px}
+.rail .brand .bm svg{width:26px;height:26px}
+.rail .brand b{display:block;font:800 20px/1.1 var(--fd)}
+.rail .brand small{display:block;font:600 9px var(--fb);letter-spacing:.17em;color:var(--mut);margin-top:2px}
+.rail nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.rail .navb{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:0 14px;min-height:46px;border-radius:12px;font-weight:600;color:var(--mut);position:relative}
+.rail .navb:hover{background:rgba(120,90,60,.08);color:var(--ink)}
+.rail .navb.on{background:var(--card);color:var(--accent-hi,var(--accent));box-shadow:var(--shadow);border:1px solid var(--bd)}
+.rail .navb.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.rail .foot{border-top:1px dashed var(--bd);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.lic{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-hi,var(--accent));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot .row{display:flex;gap:8px}
+.foot select{flex:1;padding:7px 8px;font-size:13px;font-weight:600}
+
+/* ---------- print (P&L OR 4-Up Label Sheet) ---------- */
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .rail,.mtop,.tabbar,.mbar,.drawer,.modal,.toast,.app{display:none!important}
+  #printSheet{display:block!important;font:13px/1.45 var(--fb);color:#000;padding:0}
+  #printSheet h1{font:800 24px var(--fd);margin:0}
+  #printSheet h2{font:700 15px var(--fd);margin:16px 0 6px;border-bottom:1.5px solid #000;padding-bottom:3px}
+  #printSheet table{font-size:12.5px}
+  #printSheet th{background:#eee;color:#000}
+  #printSheet th,#printSheet td{padding:5px 8px;border-bottom:1px solid #bbb}
+  .lbl-4up{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .lbl-4up .lbl-preview{border-color:#000;box-shadow:none;page-break-inside:avoid}
+  @page{margin:12mm}
+}
+</style>
+</head>
+<body data-view="hub">
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- crossed whisk & crown flagship brand mark -->
+  <symbol id="i-brand" viewBox="0 0 24 24">
+    <path d="M4.5 16.5L3 8.5l4.8 3.2L12 5.5l4.2 6.2L21 8.5l-1.5 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="12" cy="5" r="1.1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-hub" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></symbol>
+  <symbol id="i-fin" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-vault" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8M8 14h5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+  <symbol id="i-cost" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-cake" viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="5" rx="1.2"/><rect x="4" y="11" width="16" height="7" rx="1.5"/><path d="M3 18.5h18M12 3v3"/></symbol>
+  <symbol id="i-ord" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8.8 15l2.2 2.2 4.4-4.4"/></symbol>
+  <symbol id="i-scl" viewBox="0 0 24 24"><path d="M12 3v17M7 20h10M4 7h16"/><path d="M4 7l-2 5h4zM20 7l-2 5h4z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.2" style="fill:var(--card)"/><circle cx="15" cy="12" r="2.2" style="fill:var(--card)"/><circle cx="10" cy="18" r="2.2" style="fill:var(--card)"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7 7 0 0 0 10 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- Desktop sidebar rail -->
+  <aside class="rail" aria-label="Main navigation">
+    <div class="brand">
+      <div class="bm"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div>
+      <div><b>BakeWise Pro</b><small>COMPLETE HOME BAKERY OS</small></div>
+    </div>
+    <nav>
+      <button type="button" class="navb on" data-view="hub"><svg class="ic"><use href="#i-hub"/></svg>Bakery Hub</button>
+      <button type="button" class="navb" data-view="finances"><svg class="ic"><use href="#i-fin"/></svg>Finances &amp; P&amp;L</button>
+      <button type="button" class="navb" data-view="vault"><svg class="ic"><use href="#i-vault"/></svg>Labels &amp; Vault</button>
+      <button type="button" class="navb" data-view="sync"><svg class="ic"><use href="#i-sync"/></svg>Suite Backup</button>
+    </nav>
+    <div class="foot">
+      <div class="lic" id="licPill">Pro Suite</div>
+      <div class="row">
+        <select id="curSel" aria-label="Currency">
+          <option value="USD">$</option><option value="GBP">£</option><option value="EUR">€</option><option value="CAD">CA$</option><option value="AUD">A$</option><option value="TRY">₺</option>
+        </select>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle espresso dark mode" title="Dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button type="button" class="icon-btn" id="setBtn" aria-label="Settings and backup" title="Settings &amp; backup"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <div style="min-width:0">
+    <!-- Mobile top header -->
+    <header class="mtop">
+      <div class="brand-m"><div class="bm"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div><span>BakeWise Pro</span></div>
+      <div class="actions">
+        <button type="button" class="pill-btn" id="curBtnM" aria-label="Change currency">$</button>
+        <button type="button" class="icon-btn" id="themeBtnM" aria-label="Toggle dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button type="button" class="icon-btn" id="setBtnM" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ============ TAB 1: BAKERY HUB ============ -->
+      <section class="view active" id="view-hub">
+        <div class="page-h">
+          <div><div class="eyebrow">Master Bakery Command</div><h2 id="hubWelcome">Welcome to Your Bakery OS</h2><p>All 4 studios auto-unlocked with one Master Key — live metrics across every bake.</p></div>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi good"><div class="l">Studios Unlocked</div><div class="v">4 / 4</div><div class="s">Master Key active</div></div>
+          <div class="card kpi warn"><div class="l">Active Orders</div><div class="v" id="hkOrders">0</div><div class="s" id="hkOrdSub">$0.00 due</div></div>
+          <div class="card kpi"><div class="l">Recipes &amp; Quotes</div><div class="v" id="hkItems">0</div><div class="s" id="hkItemSub">saved in suite</div></div>
+          <div class="card kpi good"><div class="l">Net Bakery Profit</div><div class="v mono" id="hkNet">$0.00</div><div class="s" id="hkNetSub">monthly P&amp;L</div></div>
+        </div>
+
+        <div class="split">
+          <div class="sgrid" id="studioGrid">
+            <div class="card scard" style="--st-c:#B84A27">
+              <div class="stop"><div class="sic"><svg class="ic"><use href="#i-cost"/></svg></div><span class="sbadge" id="stCostBadge">Ready</span></div>
+              <h3>Recipe Cost &amp; Profit Studio</h3>
+              <p>Cost ingredients, packaging, labor &amp; overhead with a live paper receipt and shared pantry.</p>
+              <a class="sopen" href="cost/index.html">Open Studio →</a>
+            </div>
+            <div class="card scard" style="--st-c:#9B3B5A">
+              <div class="stop"><div class="sic"><svg class="ic"><use href="#i-cake"/></svg></div><span class="sbadge" id="stCakeBadge">Ready</span></div>
+              <h3>Cake Size &amp; Quote Studio</h3>
+              <p>Stack 1–5 tiers with a live SVG cake blueprint, batter/dowel prep sheets &amp; client proposals.</p>
+              <a class="sopen" href="cake/index.html">Open Studio →</a>
+            </div>
+            <div class="card scard" style="--st-c:#3E6B4E">
+              <div class="stop"><div class="sic"><svg class="ic"><use href="#i-ord"/></svg></div><span class="sbadge" id="stOrdBadge">Ready</span></div>
+              <h3>Order &amp; Baking Planner</h3>
+              <p>Manage deposits, unpaid balances, allergens, monthly baking calendar &amp; weekly shopping lists.</p>
+              <a class="sopen" href="orders/index.html">Open Studio →</a>
+            </div>
+            <div class="card scard" style="--st-c:#A66714">
+              <div class="stop"><div class="sic"><svg class="ic"><use href="#i-scl"/></svg></div><span class="sbadge" id="stSclBadge">Ready</span></div>
+              <h3>Recipe Scaler &amp; Baker's %</h3>
+              <p>Scale by factor, yield or limiting ingredient, convert cake pans &amp; calculate sourdough hydration.</p>
+              <a class="sopen" href="scaler/index.html">Open Studio →</a>
+            </div>
+          </div>
+          <aside class="receipt-col" id="receiptDesk" aria-label="Paper daily bakery ledger"></aside>
+        </div>
+      </section>
+
+      <!-- ============ TAB 2: FINANCES & P&L ============ -->
+      <section class="view" id="view-finances">
+        <div class="page-h">
+          <div><div class="eyebrow">Pro Exclusive · Monthly P&amp;L</div><h2>Profit, Expenses, Tax &amp; Channel Split</h2><p>Track every dollar in and out, set aside tax and compare payout fees.</p></div>
+          <button type="button" class="btn primary" id="printPnlBtn">Print Monthly P&amp;L Report</button>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi good"><div class="l">Gross Income</div><div class="v mono" id="fkInc">$0.00</div><div class="s" id="fkIncSub">entries</div></div>
+          <div class="card kpi warn"><div class="l">Total Expenses</div><div class="v mono" id="fkExp">$0.00</div><div class="s" id="fkExpSub">entries</div></div>
+          <div class="card kpi good"><div class="l">Net Bakery Profit</div><div class="v mono" id="fkNet">$0.00</div><div class="s" id="fkMargin">0% margin</div></div>
+          <div class="card kpi"><div class="l">Tax Set-Aside</div><div class="v mono" id="fkTax">$0.00</div><div class="s" id="fkTaxSub">at 25%</div></div>
+        </div>
+
+        <div class="card" style="padding:16px 18px;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--bd)">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;cursor:pointer">
+              <input type="checkbox" id="incOrdChk" style="width:18px;height:18px;accent-color:var(--accent);padding:0">
+              <span>Include Collected Revenue from Order Planner (<b class="mono" id="ordRevAmt">$0.00</b>)</span>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600">
+              <span>Tax Set-Aside %</span>
+              <input id="taxPct" type="number" min="0" max="60" step="1" value="25" style="width:76px;padding:6px 8px">
+            </label>
+          </div>
+          <div class="tx-form">
+            <label class="fld"><span>Type</span><select id="txType"><option value="income">Income (+)</option><option value="expense">Expense (−)</option></select></label>
+            <label class="fld"><span>Date</span><input id="txDate" type="date"></label>
+            <label class="fld"><span>Description</span><input id="txDesc" type="text" maxlength="90" placeholder="e.g. Saturday Farmers Market"></label>
+            <label class="fld"><span>Category</span>
+              <select id="txCat"><option>Custom Orders</option><option>Market / Pop-Up</option><option>Wholesale</option><option>Ingredients</option><option>Packaging &amp; Boxes</option><option>Utilities &amp; Rent</option><option>Etsy / Card Fees</option><option>Permits &amp; Insurance</option><option>Equipment</option></select></label>
+            <label class="fld"><span id="txAmtLbl">Amount ($)</span><input id="txAmt" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0.00"></label>
+            <button type="button" class="btn primary" id="txAddBtn">+ Add Entry</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <div><div class="eyebrow">Ledger</div><h3 style="font-size:20px;margin-top:2px">Transaction Ledger</h3></div>
+            <div class="pills" id="txPills" style="margin:0"></div>
+          </div>
+          <div class="tbl-wrap" style="box-shadow:none">
+            <table>
+              <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th><th class="n"></th></tr></thead>
+              <tbody id="txBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+            <div><div class="eyebrow">Pro Extra</div><h3 style="font-size:20px;margin-top:2px">Channel Payout &amp; Fee Comparator</h3></div>
+            <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px">
+              <span>Order / Box Price</span>
+              <input id="chPrice" type="number" min="0" step="5" value="120" style="width:104px;padding:7px 10px" inputmode="decimal">
+            </label>
+          </div>
+          <div class="tbl-wrap" style="box-shadow:none">
+            <table>
+              <thead><tr><th>Sales Channel</th><th>Fee Rate</th><th class="n">Fee Deducted</th><th class="n">Net Payout</th><th class="n">Charge to Net 100%</th></tr></thead>
+              <tbody id="chBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 3: LABELS & VAULT ============ -->
+      <section class="view" id="view-vault">
+        <div class="page-h"><div><div class="eyebrow">Pro Exclusive · Kitchen Vault</div><h2>Cottage Food Label Maker &amp; Quick Tools</h2><p>Print 4-up compliant box labels, run quick kitchen math or reset demo data.</p></div></div>
+
+        <div class="card" style="padding:20px;margin-bottom:16px">
+          <div class="grid2" style="align-items:start">
+            <div>
+              <div class="eyebrow">Label Editor</div>
+              <h3 style="font-size:20px;margin:2px 0 12px">Cottage Food Box Label Generator</h3>
+              <div class="grid2" style="margin-bottom:10px">
+                <label class="fld"><span>Product Name</span><input id="lbName" type="text" maxlength="60"></label>
+                <label class="fld"><span>Net Weight</span><input id="lbWt" type="text" maxlength="30"></label>
+              </div>
+              <label class="fld" style="margin-bottom:10px"><span>Ingredients (descending order by weight)</span><textarea id="lbIng" rows="2"></textarea></label>
+              <div class="lbl">Contains Allergens</div>
+              <div class="all-checks" id="lbAllergens"></div>
+              <div class="grid2" style="margin:8px 0 10px">
+                <label class="fld"><span>Baked / Best-By Date</span><input id="lbDate" type="text" maxlength="40"></label>
+                <label class="fld"><span>Bakery Address / Website</span><input id="lbAddr" type="text" maxlength="80"></label>
+              </div>
+              <label class="fld"><span>Cottage Food Notice</span><input id="lbNotice" type="text" maxlength="140"></label>
+            </div>
+            <div>
+              <div class="eyebrow">Live Label Preview</div>
+              <h3 style="font-size:20px;margin:2px 0 12px">Cut-Ready Sticker Layout</h3>
+              <div class="lbl-preview" id="lblPreview"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                <button type="button" class="btn primary" id="printLblBtn" style="flex:1">Print 4-Up Label Sheet</button>
+                <button type="button" class="btn" id="copyLblBtn" style="flex:1">Copy Label Text</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-bottom:16px;align-items:start">
+          <div class="card" style="padding:18px">
+            <div class="eyebrow">Quick Tool 1</div>
+            <h3 style="font-size:18px;margin:2px 0 10px">Cost + Margin % → Retail &amp; 3×</h3>
+            <div class="grid2" style="margin-bottom:10px">
+              <label class="fld"><span>Batch Cost</span><input id="qtCost" type="number" min="0" step="0.5" value="24" inputmode="decimal"></label>
+              <label class="fld"><span>Target Margin %</span><input id="qtMargin" type="number" min="5" max="90" step="1" value="55" inputmode="decimal"></label>
+            </div>
+            <div class="note" id="qtPriceOut" style="margin:0"></div>
+          </div>
+
+          <div class="card" style="padding:18px">
+            <div class="eyebrow">Quick Tool 2</div>
+            <h3 style="font-size:18px;margin:2px 0 10px">Oven °F ↔ °C &amp; Convection</h3>
+            <div class="grid2" style="margin-bottom:10px">
+              <label class="fld"><span>Fahrenheit (°F)</span><input id="qtF" type="number" min="150" max="550" step="5" value="350" inputmode="numeric"></label>
+              <label class="fld"><span>Celsius (°C)</span><input id="qtC" type="number" min="65" max="290" step="5" value="175" inputmode="numeric"></label>
+            </div>
+            <div class="note" id="qtOvenOut" style="margin:0"></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px">
+          <div class="eyebrow">Workspace Management</div>
+          <h3 style="font-size:19px;margin:2px 0 6px">Demo Data Reset &amp; Starter Restore</h3>
+          <p class="hint" style="margin:0 0 12px">Ready to start fresh with your own real bakery numbers? Export a <b>BWPRO1:</b> backup first in Suite Backup, then clear demo entries across all studios—or restore starter demo data anytime.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn danger" id="clearDemoBtn">Clear Demo Data Across Suite</button>
+            <button type="button" class="btn" id="restoreDemoBtn">Restore Starter Demo Data</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 4: SUITE BACKUP & DIAGNOSTICS ============ -->
+      <section class="view" id="view-sync">
+        <div class="page-h"><div><div class="eyebrow">Master Backup</div><h2>One-Code Full Suite Backup &amp; Diagnostics</h2><p>Back up all 4 BakeWise studios, shared pantry, P&amp;L and labels in one code.</p></div></div>
+
+        <div class="card" style="padding:20px;margin-bottom:18px">
+          <h3 style="font-size:20px;margin-bottom:6px">Master Suite Backup Code (<span class="mono">BWPRO1:</span>)</h3>
+          <p class="hint" style="margin:0 0 10px">Includes Shared Pantry, Recipe Cost recipes, Cake Quotes, Orders &amp; Shopping List, Scaler formulas, Pro Finances, Box Labels, bakery name, theme and license.</p>
+          <textarea class="code" id="proBkCode" placeholder="BWPRO1:..." spellcheck="false"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button type="button" class="btn primary" id="proBkExport">Export Full Suite Code</button>
+            <button type="button" class="btn" id="proBkCopy">Copy Code</button>
+            <button type="button" class="btn" id="proBkImport">Restore Full Suite</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:20px">
+          <h3 style="font-size:20px;margin-bottom:12px">Live Module Storage Diagnostics</h3>
+          <div class="tbl-wrap" style="box-shadow:none">
+            <table>
+              <thead><tr><th>BakeWise Module / Store</th><th>Storage Key</th><th class="n">Saved Items</th><th class="n">Action</th></tr></thead>
+              <tbody id="diagBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile sticky summary bar -->
+<div class="mbar" id="mbar">
+  <div class="txt" id="mbarText"></div>
+  <button type="button" class="btn primary sm" id="mbarBtn">Ledger ▲</button>
+</div>
+
+<!-- Mobile bottom tab bar -->
+<nav class="tabbar" aria-label="Main navigation">
+  <button type="button" class="navb on" data-view="hub"><svg class="ic"><use href="#i-hub"/></svg>Hub</button>
+  <button type="button" class="navb" data-view="finances"><svg class="ic"><use href="#i-fin"/></svg>Finances</button>
+  <button type="button" class="navb" data-view="vault"><svg class="ic"><use href="#i-vault"/></svg>Vault</button>
+  <button type="button" class="navb" data-view="sync"><svg class="ic"><use href="#i-sync"/></svg>Sync</button>
+</nav>
+
+<!-- Mobile Ledger drawer -->
+<div class="drawer" id="drawer">
+  <div class="scrim" id="drawerScrim"></div>
+  <div class="sheet"><div class="grab"></div><div id="drawerBody"></div><button type="button" class="btn" id="drawerClose" style="width:100%">Close</button></div>
+</div>
+
+<!-- Master Activation gate -->
+<div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="mbox">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="bm" style="width:44px;height:44px"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div><div class="eyebrow">BakeWise Pro · Complete Home Bakery OS</div></div>
+    <div id="gStep1">
+      <h3 id="gTitle">Unlock Your Complete Bakery OS</h3>
+      <p class="lead">Step 1 of 2 — enter your BakeWise Pro Master Key to unlock all 4 studios automatically.</p>
+      <label class="fld"><span>Master license key</span><input id="gKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter your Master Key"></label>
+      <div class="err" id="gErr"></div>
+      <button type="button" class="btn primary" id="gNext" style="width:100%">Continue</button>
+    </div>
+    <div id="gStep2" hidden>
+      <h3>Name your bakery</h3>
+      <p class="lead">Step 2 of 2 — synced automatically across all 4 studios, receipts, labels and P&amp;L reports.</p>
+      <label class="fld"><span>Your name / bakery name</span><input id="gName" type="text" maxlength="60" placeholder="e.g. Maple &amp; Rye Bakehouse"></label>
+      <div class="err" id="gErr2"></div>
+      <button type="button" class="btn primary" id="gDone" style="width:100%">Open BakeWise Pro</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal" id="setModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="mhead"><div><h3>Workspace Settings</h3><p class="lead">Personalize BakeWise Pro and manage your Master Suite license.</p></div><button type="button" class="icon-btn" id="setClose" aria-label="Close settings">×</button></div>
+    <label class="fld"><span>Bakery name (synced to all 4 studios)</span><input id="setBakery" type="text" maxlength="60"></label>
+    <div class="sect"><h4>Accent color</h4><div class="swatches" id="swatches"></div></div>
+    <div class="sect"><h4>Full Suite Backup</h4><p class="hint" style="margin:0 0 8px">Export or restore all 4 studios at once from the Suite Backup tab.</p><button type="button" class="btn sm primary" id="goSyncBtn">Open Suite Backup (BWPRO1:)</button></div>
+    <div class="sect"><h4>Master License</h4><p class="hint" id="setLic" style="margin:0 0 8px"></p><button type="button" class="btn sm danger" id="deact">Deactivate BakeWise Pro</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- storage ---------- */
+var K = {
+  key:'bw_pro_activation_key', code:'bw_pro_license_code', user:'bw_pro_license_user',
+  theme:'bw_pro_theme', accent:'bw_pro_accent', cur:'bw_pro_currency', bakery:'bw_pro_bakery_name',
+  fin:'bw_pro_finances', label:'bw_pro_label', tax:'bw_pro_tax_pct', incOrd:'bw_pro_include_orders'
+};
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function jGet(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+function jSet(k, v){ lsSet(k, JSON.stringify(v)); }
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function uid(){ return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+var SYM = { USD:'$', GBP:'£', EUR:'€', CAD:'CA$', AUD:'A$', TRY:'₺' };
+var CURS = ['USD','GBP','EUR','CAD','AUD','TRY'];
+var curCode = 'USD';
+function fmt(n){ var v = num(n), a = Math.abs(v); return (v < 0 && a >= 0.005 ? '-' : '') + SYM[curCode] + a.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function sgn(n){ var v = num(n); return (v < 0 ? '-' : '+') + fmt(Math.abs(v)); }
+function todayYmd(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function relYmd(days){ var d = new Date(); d.setDate(d.getDate() + days); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+var toastT;
+function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function bakeryName(){ return lsGet(K.bakery, '') || lsGet(K.user, '') || 'Your Bakery'; }
+
+var ACCENTS = [['Espresso','#5C3D2E'],['Terracotta','#B84A27'],['Berry Jam','#9B3B5A'],['Pistachio','#3E6B4E'],['Honey Caramel','#A66714']];
+var ALLERGENS = ['Wheat','Milk','Eggs','Soy','Tree Nuts','Peanuts','Sesame'];
+
+/* ---------- starter P&L & Label ---------- */
+function starterFinances(){
+  return [
+    {id:'tx_1', type:'income',  date:relYmd(-2), desc:'Farmers Market Saturday Sales',      cat:'Market / Pop-Up',     amt:420},
+    {id:'tx_2', type:'income',  date:relYmd(-5), desc:'Custom Cake Orders',                 cat:'Custom Orders',       amt:680},
+    {id:'tx_3', type:'expense', date:relYmd(-6), desc:'Bulk Butter, Flour & Chocolate Restock', cat:'Ingredients',     amt:195},
+    {id:'tx_4', type:'expense', date:relYmd(-8), desc:'Cake Boxes & Gold Drums',            cat:'Packaging & Boxes',   amt:68},
+    {id:'tx_5', type:'expense', date:relYmd(-10), desc:'Kitchen Utilities & Parchment',     cat:'Utilities & Rent',    amt:45},
+    {id:'tx_6', type:'expense', date:relYmd(-14), desc:'Cottage Food Permit & Insurance',   cat:'Permits & Insurance', amt:35}
+  ];
+}
+function defaultLabel(){
+  return {
+    name:'Brown-Butter Chocolate Chip Cookies', wt:'Net Wt. 12 oz (340 g)',
+    ing:'Unbleached Enriched Flour (Wheat Flour, Malted Barley), Unsalted Butter (Milk), Brown Sugar, Semi-Sweet Chocolate (Sugar, Chocolate Liquor, Cocoa Butter, Soy Lecithin), Granulated Sugar, Eggs, Pure Vanilla Extract, Baking Soda, Sea Salt.',
+    allergens:['Wheat','Milk','Eggs','Soy'],
+    date:'Best By: ' + relYmd(5), addr:'Maple & Rye Bakehouse · mapleandrye.com',
+    notice:'Made in a home kitchen that is not subject to state inspection. Processed in a kitchen that handles tree nuts.'
+  };
+}
+
+/* ---------- state ---------- */
+var finances = jGet(K.fin, null);
+if (!Array.isArray(finances)) { finances = starterFinances(); jSet(K.fin, finances); }
+var labelData = jGet(K.label, null);
+if (!labelData || !labelData.name) { labelData = defaultLabel(); jSet(K.label, labelData); }
+var taxPct = num(lsGet(K.tax, '25'));
+var includeOrders = lsGet(K.incOrd, '0') === '1';
+var txFilter = 'All', view = 'hub';
+
+/* ---------- Suite Auth Auto-Unlock ---------- */
+var MASTER_KEYS = ['4821BWP9M3K','EMIRMASTER'];
+function validMaster(k){ return MASTER_KEYS.indexOf(String(k || '').trim().toUpperCase()) >= 0; }
+function syncSuiteAuth(){
+  var k = lsGet(K.key, ''), u = lsGet(K.user, ''), b = lsGet(K.bakery, '') || u;
+  if (!validMaster(k)) return;
+  ['bw_cost','bw_cake','bw_ord','bw_scl'].forEach(function(p){
+    lsSet(p + '_activation_key', k);
+    lsSet(p + '_license_code', k);
+    if (u) lsSet(p + '_license_user', u);
+    if (b && !lsGet(p + '_bakery_name', '')) lsSet(p + '_bakery_name', b);
+  });
+}
+
+/* ---------- Cross-Studio Live Metrics ---------- */
+function readSuiteMetrics(){
+  var pantry = jGet('bw_shared_pantry', []);
+  var recipes = jGet('bw_cost_recipes', []);
+  var quotes = jGet('bw_cake_quotes', []);
+  var orders = jGet('bw_ord_orders', []);
+  var scaled = jGet('bw_scl_saved', []);
+  var activeOrds = Array.isArray(orders) ? orders.filter(function(o){ return o.status !== 'Completed'; }) : [];
+  var pendingBal = activeOrds.reduce(function(s, o){ return s + Math.max(0, num(o.total) - num(o.paid)); }, 0);
+  var ordCollected = Array.isArray(orders) ? orders.reduce(function(s, o){ return s + Math.max(0, num(o.paid)); }, 0) : 0;
+  var nextOrd = activeOrds.slice().sort(function(a, b){ return String(a.date || '9999').localeCompare(String(b.date || '9999')); })[0] || null;
+  return {
+    pantryCount: Array.isArray(pantry) ? pantry.length : 0,
+    recipeCount: Array.isArray(recipes) ? recipes.length : 0,
+    quoteCount: Array.isArray(quotes) ? quotes.length : 0,
+    orderCount: Array.isArray(orders) ? orders.length : 0,
+    activeOrderCount: activeOrds.length,
+    pendingBal: pendingBal,
+    ordCollected: ordCollected,
+    nextOrd: nextOrd,
+    scaledCount: Array.isArray(scaled) ? scaled.length : 0
+  };
+}
+function calcPnL(sm){
+  var inc = 0, exp = 0, incN = 0, expN = 0;
+  finances.forEach(function(t){
+    if (t.type === 'income') { inc += num(t.amt); incN++; }
+    else { exp += num(t.amt); expN++; }
+  });
+  var ordAdd = includeOrders ? sm.ordCollected : 0;
+  var gross = inc + ordAdd;
+  var net = gross - exp;
+  var tp = Math.min(60, Math.max(0, num(taxPct)));
+  var tax = net > 0 ? net * tp / 100 : 0;
+  var margin = gross > 0 ? Math.round(net / gross * 100) : 0;
+  return { inc:inc, ordAdd:ordAdd, gross:gross, exp:exp, net:net, tax:tax, tp:tp, margin:margin, incN:incN, expN:expN };
+}
+
+/* ---------- Tab 1: Hub & Sticky Paper Daily Ledger ---------- */
+function ln(label, val, sub){ return '<div class="ln"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + val + '</b></div>'; }
+function ledgerHTML(sm, pnl){
+  var nxtTxt = sm.nextOrd ? (sm.nextOrd.client + ' (' + sm.nextOrd.date + ')') : 'No upcoming orders';
+  return '<div class="ticket-wrap"><div class="ticket">' +
+    '<div class="t-head">' +
+      '<div class="t-shop">' + esc(bakeryName()) + '</div>' +
+      '<div class="t-title">Daily Bakery Ledger</div>' +
+      '<div class="t-pill">PRO SUITE ACTIVE · 4/4 STUDIOS</div>' +
+    '</div>' +
+    '<div class="rule"></div>' +
+    '<div class="t-sec">Live Suite Snapshot</div>' +
+    ln('Shared Pantry', sm.pantryCount.toLocaleString('en-US') + ' items') +
+    ln('Active Orders', sm.activeOrderCount.toLocaleString('en-US') + ' active', sm.pendingBal > 0 ? (fmt(sm.pendingBal) + ' pending') : 'All paid') +
+    ln('Next Bake', sm.nextOrd ? esc(sm.nextOrd.client) : '—', sm.nextOrd ? esc(sm.nextOrd.date) : 'Open Order Planner') +
+    '<div class="rule"></div>' +
+    '<div class="t-sec">Monthly P&amp;L Summary</div>' +
+    ln('Gross Income', fmt(pnl.gross), pnl.ordAdd > 0 ? 'incl. Order Planner' : 'P&L entries') +
+    ln('Total Expenses', fmt(pnl.exp)) +
+    '<div class="rule"></div>' +
+    '<div class="t-sec">Estimated Net Profit</div>' +
+    '<div class="t-big' + (pnl.net < 0 ? ' neg' : '') + '">' + sgn(pnl.net) + '</div>' +
+    ln('Tax Set-Aside (' + pnl.tp + '%)', fmt(pnl.tax)) +
+    '<div class="t-actions">' +
+      '<button type="button" class="btn primary" data-lact="backup">Export Full Suite Backup</button>' +
+      '<button type="button" class="btn" data-lact="print">Print P&amp;L</button>' +
+      '<button type="button" class="btn" data-lact="fin">Open Finances</button>' +
+    '</div>' +
+  '</div></div>';
+}
+function renderHub(){
+  var sm = readSuiteMetrics(), pnl = calcPnL(sm);
+  $('hubWelcome').textContent = bakeryName() + ' — Bakery OS';
+  $('hkOrders').textContent = sm.activeOrderCount.toLocaleString('en-US');
+  $('hkOrdSub').textContent = fmt(sm.pendingBal) + ' balance due';
+  $('hkItems').textContent = (sm.recipeCount + sm.quoteCount).toLocaleString('en-US');
+  $('hkItemSub').textContent = sm.recipeCount + ' recipes · ' + sm.quoteCount + ' quotes';
+  $('hkNet').textContent = sgn(pnl.net);
+  $('hkNetSub').textContent = pnl.margin + '% profit margin';
+  $('stCostBadge').textContent = sm.recipeCount ? (sm.recipeCount + ' recipes') : 'Unlocked';
+  $('stCakeBadge').textContent = sm.quoteCount ? (sm.quoteCount + ' quotes') : 'Unlocked';
+  $('stOrdBadge').textContent = sm.activeOrderCount ? (sm.activeOrderCount + ' active') : 'Unlocked';
+  $('stSclBadge').textContent = sm.scaledCount ? (sm.scaledCount + ' formulas') : 'Unlocked';
+  var html = ledgerHTML(sm, pnl);
+  $('receiptDesk').innerHTML = html; $('drawerBody').innerHTML = html;
+  $('mbarText').innerHTML = '<b>4/4 Studios</b> · Net <b>' + sgn(pnl.net) + '</b>';
+}
+function onLedgerAct(e){
+  var b = e.target.closest('[data-lact]'); if (!b) return;
+  var a = b.dataset.lact;
+  if (a === 'backup') { go('sync'); $('proBkExport').click(); }
+  else if (a === 'print') printDoc('pnl');
+  else if (a === 'fin') go('finances');
+}
+$('receiptDesk').addEventListener('click', onLedgerAct);
+$('drawerBody').addEventListener('click', onLedgerAct);
+
+/* ---------- Tab 2: Finances, P&L & Channel Split ---------- */
+function renderFinances(){
+  var sm = readSuiteMetrics(), pnl = calcPnL(sm);
+  $('fkInc').textContent = fmt(pnl.gross);
+  $('fkIncSub').textContent = pnl.incN + ' entries' + (pnl.ordAdd > 0 ? ' + orders' : '');
+  $('fkExp').textContent = fmt(pnl.exp);
+  $('fkExpSub').textContent = pnl.expN + ' entries';
+  $('fkNet').textContent = sgn(pnl.net);
+  $('fkMargin').textContent = pnl.margin + '% profit margin';
+  $('fkTax').textContent = fmt(pnl.tax);
+  $('fkTaxSub').textContent = 'at ' + pnl.tp + '% rate';
+  $('ordRevAmt').textContent = fmt(sm.ordCollected);
+  $('incOrdChk').checked = includeOrders;
+  $('taxPct').value = taxPct;
+  $('txAmtLbl').textContent = 'Amount (' + SYM[curCode] + ')';
+
+  var pills = ['All','Income','Expenses'];
+  $('txPills').innerHTML = pills.map(function(p){ return '<button type="button" class="chip' + (p === txFilter ? ' on' : '') + '" data-tf="' + p + '">' + p + '</button>'; }).join('');
+  var list = finances.slice().sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); }).filter(function(t){
+    if (txFilter === 'Income') return t.type === 'income';
+    if (txFilter === 'Expenses') return t.type === 'expense';
+    return true;
+  });
+  $('txBody').innerHTML = list.map(function(t){
+    var isIn = t.type === 'income';
+    return '<tr><td class="mono">' + esc(t.date) + '</td><td><b>' + esc(t.desc) + '</b></td><td>' + esc(t.cat) + '</td>' +
+      '<td class="n ' + (isIn ? 'amt-in' : 'amt-ex') + '">' + (isIn ? '+' : '−') + fmt(t.amt) + '</td>' +
+      '<td class="n"><button type="button" class="rm" data-txdel="' + esc(t.id) + '" aria-label="Delete entry">×</button></td></tr>';
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--mut)">No transactions yet. Add your first entry above.</td></tr>';
+
+  renderChannels();
+}
+function renderChannels(){
+  var p = Math.max(0, num($('chPrice').value));
+  var chs = [
+    ['Cash / Direct', 0, 0],
+    ['Square POS', 2.6, 0.10],
+    ['Stripe / Shopify', 2.9, 0.30],
+    ['Etsy', 9.5, 0.45]
+  ];
+  $('chBody').innerHTML = chs.map(function(c){
+    var fee = p > 0 ? (p * c[1] / 100 + c[2]) : 0;
+    var net = p - fee;
+    var need = p > 0 ? ((p + c[2]) / (1 - c[1] / 100)) : 0;
+    return '<tr><td><b>' + c[0] + '</b></td><td class="mono">' + (c[1] ? (c[1] + '% + ' + fmt(c[2])) : '0%') + '</td><td class="n">' + fmt(fee) + '</td><td class="n" style="color:var(--good);font-weight:700">' + fmt(net) + '</td><td class="n"><b>' + fmt(need) + '</b></td></tr>';
+  }).join('');
+}
+$('incOrdChk').addEventListener('change', function(){ includeOrders = $('incOrdChk').checked; lsSet(K.incOrd, includeOrders ? '1' : '0'); renderFinances(); renderHub(); });
+$('taxPct').addEventListener('input', function(){ taxPct = Math.min(60, Math.max(0, num($('taxPct').value))); lsSet(K.tax, String(taxPct)); renderFinances(); renderHub(); });
+$('txAddBtn').addEventListener('click', function(){
+  var desc = $('txDesc').value.trim(), amt = num($('txAmt').value);
+  if (!desc || amt <= 0) { toast('Enter a description and positive amount'); return; }
+  finances.unshift({ id:uid(), type:$('txType').value, date:$('txDate').value || todayYmd(), desc:desc, cat:$('txCat').value, amt:amt });
+  jSet(K.fin, finances); $('txDesc').value = ''; $('txAmt').value = '';
+  renderFinances(); renderHub(); toast('Transaction added'); bwTrack('pro_add_tx');
+});
+$('txPills').addEventListener('click', function(e){ var b = e.target.closest('[data-tf]'); if (b) { txFilter = b.dataset.tf; renderFinances(); } });
+$('txBody').addEventListener('click', function(e){
+  var b = e.target.closest('[data-txdel]'); if (!b) return;
+  finances = finances.filter(function(x){ return x.id !== b.dataset.txdel; });
+  jSet(K.fin, finances); renderFinances(); renderHub(); toast('Entry deleted');
+});
+$('chPrice').addEventListener('input', renderChannels);
+$('printPnlBtn').addEventListener('click', function(){ printDoc('pnl'); });
+
+/* ---------- Tab 3: Cottage Food Label Maker, Quick Tools & Demo Reset ---------- */
+function fillLabelForm(){
+  $('lbName').value = labelData.name || '';
+  $('lbWt').value = labelData.wt || '';
+  $('lbIng').value = labelData.ing || '';
+  $('lbDate').value = labelData.date || '';
+  $('lbAddr').value = labelData.addr || '';
+  $('lbNotice').value = labelData.notice || '';
+  $('lbAllergens').innerHTML = ALLERGENS.map(function(a){
+    var ck = (labelData.allergens || []).indexOf(a) >= 0;
+    return '<label><input type="checkbox" value="' + a + '"' + (ck ? ' checked' : '') + '><span>' + a + '</span></label>';
+  }).join('');
+  renderLabel();
+}
+function labelHTML(){
+  var alls = (labelData.allergens || []);
+  return '<div class="lp-shop">' + esc(bakeryName()) + '</div>' +
+    '<div class="lp-name">' + esc(labelData.name || 'Bakery Product') + '</div>' +
+    '<div class="lp-wt">' + esc(labelData.wt || '') + '</div>' +
+    '<div class="lp-rule"></div>' +
+    '<div class="lp-ing"><b>Ingredients:</b> ' + esc(labelData.ing || '—') + '</div>' +
+    (alls.length ? '<div class="lp-all">CONTAINS: ' + esc(alls.join(', ').toUpperCase()) + '</div>' : '') +
+    '<div class="lp-foot"><span>' + esc(labelData.date || '') + '</span><span>' + esc(labelData.addr || '') + '</span></div>' +
+    (labelData.notice ? '<div class="lp-cottage">' + esc(labelData.notice) + '</div>' : '');
+}
+function renderLabel(){
+  $('lblPreview').innerHTML = labelHTML();
+  jSet(K.label, labelData);
+}
+[['lbName','name'],['lbWt','wt'],['lbIng','ing'],['lbDate','date'],['lbAddr','addr'],['lbNotice','notice']].forEach(function(f){
+  $(f[0]).addEventListener('input', function(){ labelData[f[1]] = $(f[0]).value; renderLabel(); });
+});
+$('lbAllergens').addEventListener('change', function(){
+  labelData.allergens = Array.prototype.slice.call($('lbAllergens').querySelectorAll('input:checked')).map(function(x){ return x.value; });
+  renderLabel();
+});
+$('printLblBtn').addEventListener('click', function(){ printDoc('labels'); });
+$('copyLblBtn').addEventListener('click', function(){
+  var alls = (labelData.allergens || []);
+  var txt = bakeryName().toUpperCase() + '\n' + labelData.name + ' (' + labelData.wt + ')\nIngredients: ' + labelData.ing +
+    (alls.length ? '\nCONTAINS: ' + alls.join(', ').toUpperCase() : '') +
+    '\n' + labelData.date + ' · ' + labelData.addr + '\n' + labelData.notice;
+  copyText(txt, 'Label text copied');
+});
+
+/* Quick Micro-Tools */
+function updateQuickTools(from){
+  var cost = Math.max(0, num($('qtCost').value)), mg = Math.min(95, Math.max(1, num($('qtMargin').value)));
+  var ret = cost / (1 - mg / 100);
+  $('qtPriceOut').innerHTML = '<span>🏷</span><span>Retail at <b>' + mg + '%</b> margin: <b class="mono">' + fmt(ret) + '</b> (Profit ' + fmt(ret - cost) + ') · Quick 3× price: <b class="mono">' + fmt(cost * 3) + '</b></span>';
+  var f, c;
+  if (from === 'c') { c = num($('qtC').value); f = Math.round(c * 9 / 5 + 32); $('qtF').value = f; }
+  else { f = num($('qtF').value); c = Math.round((f - 32) * 5 / 9); $('qtC').value = c; }
+  $('qtOvenOut').innerHTML = '<span>🔥</span><span><b>Convection / Fan:</b> Set to <b class="mono">' + (f - 25) + '°F / ' + (c - 15) + '°C</b> and check 20% earlier.</span>';
+}
+$('qtCost').addEventListener('input', function(){ updateQuickTools('f'); });
+$('qtMargin').addEventListener('input', function(){ updateQuickTools('f'); });
+$('qtF').addEventListener('input', function(){ updateQuickTools('f'); });
+$('qtC').addEventListener('input', function(){ updateQuickTools('c'); });
+
+/* Demo Data Reset / Restore */
+$('clearDemoBtn').addEventListener('click', function(){
+  if (!confirm('Clear demo entries across Pro Finances, Recipe Cost, Cake Quotes, Orders & Scaler? Export a BWPRO1: backup first if you want to keep anything!')) return;
+  finances = []; jSet(K.fin, []);
+  ['bw_cost_recipes','bw_cake_quotes','bw_ord_orders','bw_ord_shop','bw_scl_saved'].forEach(function(k){ jSet(k, []); });
+  renderHub(); renderFinances(); renderDiag();
+  toast('Demo data cleared across suite'); bwTrack('pro_clear_demo');
+});
+$('restoreDemoBtn').addEventListener('click', function(){
+  if (!confirm('Restore starter demo data? This replaces current P&L entries and resets child studios to load their starter samples on next open.')) return;
+  finances = starterFinances(); jSet(K.fin, finances);
+  ['bw_cost_recipes','bw_cake_quotes','bw_ord_orders','bw_ord_shop','bw_scl_saved'].forEach(function(k){ lsDel(k); });
+  renderHub(); renderFinances(); renderDiag();
+  toast('Starter demo data restored'); bwTrack('pro_restore_demo');
+});
+
+/* ---------- Tab 4: Master Suite Backup (BWPRO1:) & Diagnostics ---------- */
+function exportProCode(){
+  var data = {
+    v:1,
+    pantry: jGet('bw_shared_pantry', null),
+    costRecipes: jGet('bw_cost_recipes', null),
+    cakeQuotes: jGet('bw_cake_quotes', null),
+    orders: jGet('bw_ord_orders', null),
+    shop: jGet('bw_ord_shop', null),
+    scalerSaved: jGet('bw_scl_saved', null),
+    finances: finances,
+    label: labelData,
+    taxPct: taxPct,
+    includeOrders: includeOrders,
+    currency: curCode,
+    theme: document.documentElement.getAttribute('data-theme'),
+    accent: lsGet(K.accent, ''),
+    bakery: lsGet(K.bakery, ''),
+    license: { key:lsGet(K.key, ''), code:lsGet(K.code, ''), user:lsGet(K.user, '') }
+  };
+  return 'BWPRO1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+$('proBkExport').addEventListener('click', function(){ $('proBkCode').value = exportProCode(); toast('Full suite backup code generated'); bwTrack('pro_backup_export'); });
+$('proBkCopy').addEventListener('click', function(){ if (!$('proBkCode').value) $('proBkCode').value = exportProCode(); copyText($('proBkCode').value, 'Full suite backup copied'); });
+$('proBkImport').addEventListener('click', function(){
+  var t = $('proBkCode').value.trim();
+  if (t.indexOf('BWPRO1:') !== 0) { toast('Paste a code that starts with BWPRO1:'); return; }
+  try {
+    var d = JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));
+    if (!confirm('Restore this full BakeWise Pro suite backup? Current data across all studios will be replaced.')) return;
+    if (Array.isArray(d.pantry)) jSet('bw_shared_pantry', d.pantry);
+    if (Array.isArray(d.costRecipes)) jSet('bw_cost_recipes', d.costRecipes);
+    if (Array.isArray(d.cakeQuotes)) jSet('bw_cake_quotes', d.cakeQuotes);
+    if (Array.isArray(d.orders)) jSet('bw_ord_orders', d.orders);
+    if (Array.isArray(d.shop)) jSet('bw_ord_shop', d.shop);
+    if (Array.isArray(d.scalerSaved)) jSet('bw_scl_saved', d.scalerSaved);
+    if (Array.isArray(d.finances)) jSet(K.fin, d.finances);
+    if (d.label) jSet(K.label, d.label);
+    if (d.taxPct != null) lsSet(K.tax, String(d.taxPct));
+    if (d.includeOrders != null) lsSet(K.incOrd, d.includeOrders ? '1' : '0');
+    if (d.currency && SYM[d.currency]) lsSet(K.cur, d.currency);
+    if (d.theme) lsSet(K.theme, d.theme);
+    if (d.accent) lsSet(K.accent, d.accent);
+    if (d.bakery != null) lsSet(K.bakery, d.bakery);
+    if (d.license && d.license.key) { lsSet(K.key, d.license.key); lsSet(K.code, d.license.code || d.license.key); lsSet(K.user, d.license.user || ''); syncSuiteAuth(); }
+    toast('Full suite restored!'); bwTrack('pro_backup_import'); setTimeout(function(){ location.reload(); }, 700);
+  } catch(e){ toast('That BWPRO1: code could not be read'); }
+});
+
+function renderDiag(){
+  var sm = readSuiteMetrics();
+  var rows = [
+    ['Shared Ingredient Pantry', 'bw_shared_pantry', sm.pantryCount, 'cost/index.html'],
+    ['Recipe Cost & Profit Studio', 'bw_cost_recipes', sm.recipeCount, 'cost/index.html'],
+    ['Cake Size & Quote Studio', 'bw_cake_quotes', sm.quoteCount, 'cake/index.html'],
+    ['Order & Baking Planner', 'bw_ord_orders', sm.orderCount, 'orders/index.html'],
+    ['Recipe Scaler & Baker\'s %', 'bw_scl_saved', sm.scaledCount, 'scaler/index.html'],
+    ['Pro Monthly P&L Finances', 'bw_pro_finances', finances.length, '#finances']
+  ];
+  $('diagBody').innerHTML = rows.map(function(r){
+    var act = r[3] === '#finances'
+      ? '<button type="button" class="btn sm" data-goto="finances">Open →</button>'
+      : '<a class="btn sm" href="' + r[3] + '">Open →</a>';
+    return '<tr><td><b>' + esc(r[0]) + '</b></td><td class="mono" style="font-size:12px;color:var(--mut)">' + r[1] + '</td><td class="n">' + r[2].toLocaleString('en-US') + '</td><td class="n">' + act + '</td></tr>';
+  }).join('');
+}
+$('diagBody').addEventListener('click', function(e){ var b = e.target.closest('[data-goto]'); if (b) go(b.dataset.goto); });
+
+function copyText(txt, ok){
+  function fb(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(ok); } catch(e){ toast('Copy failed'); } document.body.removeChild(ta); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast(ok); }, fb); else fb();
+}
+
+/* ---------- Print (Monthly P&L OR 4-Up Label Sheet) ---------- */
+var printMode = 'pnl';
+function buildPrint(){
+  if (printMode === 'labels') {
+    var one = '<div class="lbl-preview">' + labelHTML() + '</div>';
+    $('printSheet').innerHTML = '<div class="lbl-4up">' + one + one + one + one + '</div>';
+    return;
+  }
+  var sm = readSuiteMetrics(), pnl = calcPnL(sm);
+  var rows = finances.map(function(t){
+    return '<tr><td>' + esc(t.date) + '</td><td>' + esc(t.desc) + '</td><td>' + esc(t.cat) + '</td><td class="n">' + (t.type === 'income' ? '+' : '−') + fmt(t.amt) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4">No entries</td></tr>';
+  $('printSheet').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:8px"><div><div style="font:600 11px var(--fb);letter-spacing:.18em;text-transform:uppercase">BakeWise Pro · Monthly Profit &amp; Loss Report</div><h1>' + esc(bakeryName()) + '</h1></div><div style="text-align:right">Printed ' + new Date().toLocaleDateString('en-US') + '</div></div>' +
+    '<h2>Summary</h2><table><tbody><tr><td>Gross Income</td><td class="n">' + fmt(pnl.gross) + '</td></tr><tr><td>Total Expenses</td><td class="n">' + fmt(pnl.exp) + '</td></tr><tr><td><b>Net Bakery Profit (' + pnl.margin + '%)</b></td><td class="n"><b>' + sgn(pnl.net) + '</b></td></tr><tr><td>Recommended Tax Set-Aside (' + pnl.tp + '%)</td><td class="n">' + fmt(pnl.tax) + '</td></tr></tbody></table>' +
+    '<h2>Transaction Ledger</h2><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+function printDoc(m){ printMode = m; buildPrint(); bwTrack('pro_print_' + m); setTimeout(function(){ window.print(); }, 60); }
+window.addEventListener('beforeprint', buildPrint);
+
+/* mobile drawer */
+function drawer(o){ $('drawer').classList.toggle('open', o); $('mbarBtn').textContent = o ? 'Ledger ▼' : 'Ledger ▲'; }
+$('mbarBtn').addEventListener('click', function(){ drawer(!$('drawer').classList.contains('open')); });
+$('drawerScrim').addEventListener('click', function(){ drawer(false); });
+$('drawerClose').addEventListener('click', function(){ drawer(false); });
+
+/* ---------- navigation ---------- */
+function go(v){
+  view = v; document.body.dataset.view = v;
+  document.querySelectorAll('.view').forEach(function(s){ s.classList.toggle('active', s.id === 'view-' + v); });
+  document.querySelectorAll('.navb').forEach(function(b){ b.classList.toggle('on', b.dataset.view === v); });
+  if (v === 'hub') renderHub();
+  if (v === 'finances') renderFinances();
+  if (v === 'vault') { renderLabel(); updateQuickTools('f'); }
+  if (v === 'sync') renderDiag();
+  drawer(false); window.scrollTo(0, 0); bwTrack('pro_view_' + v);
+}
+document.querySelectorAll('.navb').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.view); }); });
+
+/* ---------- theme / accent / currency ---------- */
+function hexRgba(h, a){ var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function setAccent(hex, save){
+  var s = document.documentElement.style;
+  s.setProperty('--accent', hex); s.setProperty('--accent-soft', hexRgba(hex, 0.10)); s.setProperty('--accent-border', hexRgba(hex, 0.28));
+  var n = parseInt(hex.slice(1), 16), mx = function(v){ return Math.round(v + (255 - v) * 0.42); };
+  s.setProperty('--accent-lift', 'rgb(' + mx(n >> 16) + ',' + mx((n >> 8) & 255) + ',' + mx(n & 255) + ')');
+  if (save) lsSet(K.accent, hex);
+  document.querySelectorAll('.sw').forEach(function(b){ b.classList.toggle('on', b.dataset.hex.toLowerCase() === hex.toLowerCase()); });
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', hex);
+}
+function setTheme(t, save){
+  document.documentElement.setAttribute('data-theme', t); if (save) lsSet(K.theme, t);
+  var ic = t === 'dark' ? '#i-sun' : '#i-moon';
+  document.querySelectorAll('#themeBtn use,#themeBtnM use').forEach(function(u){ u.setAttribute('href', ic); });
+}
+function setCur(c){ curCode = c; lsSet(K.cur, c); $('curSel').value = c; $('curBtnM').textContent = SYM[c]; renderHub(); renderFinances(); updateQuickTools('f'); }
+function toggleTheme(){ setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); }
+$('themeBtn').addEventListener('click', toggleTheme); $('themeBtnM').addEventListener('click', toggleTheme);
+$('curSel').addEventListener('change', function(){ setCur($('curSel').value); });
+$('curBtnM').addEventListener('click', function(){ setCur(CURS[(CURS.indexOf(curCode) + 1) % CURS.length]); });
+
+/* ---------- settings ---------- */
+$('swatches').innerHTML = ACCENTS.map(function(a){ return '<button type="button" class="sw" title="' + a[0] + '" aria-label="' + a[0] + '" data-hex="' + a[1] + '" style="background:' + a[1] + '"></button>'; }).join('') + '<input type="color" class="sw-custom" id="accCustom" value="#5C3D2E" aria-label="Custom accent color">';
+$('swatches').addEventListener('click', function(e){ var b = e.target.closest('.sw'); if (b) setAccent(b.dataset.hex, true); });
+$('accCustom').addEventListener('input', function(){ setAccent($('accCustom').value, true); });
+function openSet(){
+  $('setBakery').value = lsGet(K.bakery, '') || '';
+  $('setBakery').placeholder = lsGet(K.user, '') || 'Your bakery';
+  $('setLic').textContent = 'Pro Suite · Licensed to ' + (lsGet(K.user, '') || 'this device') + ' · key ' + (lsGet(K.code, '') || '—');
+  $('setModal').classList.add('open');
+}
+$('setBtn').addEventListener('click', openSet); $('setBtnM').addEventListener('click', openSet);
+$('setClose').addEventListener('click', function(){ $('setModal').classList.remove('open'); });
+$('goSyncBtn').addEventListener('click', function(){ $('setModal').classList.remove('open'); go('sync'); });
+$('setBakery').addEventListener('input', function(){
+  var val = $('setBakery').value.trim();
+  lsSet(K.bakery, val);
+  if (val) ['bw_cost','bw_cake','bw_ord','bw_scl'].forEach(function(p){ lsSet(p + '_bakery_name', val); });
+  renderHub(); renderLabel();
+});
+$('deact').addEventListener('click', function(){ if (!confirm('Deactivate BakeWise Pro on this device? Your bakery data stays saved.')) return; lsDel(K.key); lsDel(K.code); lsDel(K.user); location.reload(); });
+
+/* ---------- Master Activation Gate ---------- */
+function applyLicense(){ $('licPill').textContent = 'Pro · ' + (lsGet(K.user, '') || 'BakeWise'); }
+$('gNext').addEventListener('click', function(){
+  var k = $('gKey').value.trim().toUpperCase();
+  if (!validMaster(k)) { $('gErr').textContent = 'Please enter a valid BakeWise Pro Master Key.'; return; }
+  lsSet(K.key, k); lsSet(K.code, k); $('gErr').textContent = '';
+  $('gStep1').hidden = true; $('gStep2').hidden = false; $('gName').focus(); bwTrack('pro_activation_key_ok');
+});
+$('gKey').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('gNext').click(); });
+$('gName').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('gDone').click(); });
+$('gDone').addEventListener('click', function(){
+  var n = $('gName').value.trim(); if (!n) { $('gErr2').textContent = 'Please add your name or bakery name.'; return; }
+  lsSet(K.user, n); if (!lsGet(K.bakery, '')) lsSet(K.bakery, n);
+  syncSuiteAuth(); $('gate').classList.remove('open'); applyLicense(); renderHub(); renderLabel();
+  toast('Welcome to BakeWise Pro, ' + n + '!'); bwTrack('pro_activation_complete');
+});
+function gateInit(){
+  var k = lsGet(K.key, '');
+  if (validMaster(k) && lsGet(K.user, '')) { syncSuiteAuth(); $('gate').classList.remove('open'); return; }
+  $('gate').classList.add('open');
+  if (validMaster(k)) { $('gStep1').hidden = true; $('gStep2').hidden = false; }
+}
+
+/* ---------- PWA icon (Artisan Espresso crown emblem) ---------- */
+function makeIcon(){
+  try {
+    var c = document.createElement('canvas'); c.width = c.height = 180; var x = c.getContext('2d');
+    x.fillStyle = '#5C3D2E'; x.fillRect(0, 0, 180, 180);
+    x.fillStyle = 'rgba(255,248,235,.14)'; x.beginPath(); x.arc(150, 30, 70, 0, 7); x.fill();
+    x.strokeStyle = '#FFF4E3'; x.fillStyle = '#FFF4E3'; x.lineWidth = 8; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(38, 126); x.lineTo(28, 66); x.lineTo(62, 90); x.lineTo(90, 44); x.lineTo(118, 90); x.lineTo(152, 66); x.lineTo(142, 126); x.closePath(); x.stroke();
+    x.beginPath(); x.moveTo(40, 146); x.lineTo(140, 146); x.stroke();
+    var l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.sizes = '180x180'; l.href = c.toDataURL('image/png'); document.head.appendChild(l);
+    var f = document.createElement('link'); f.rel = 'icon'; f.type = 'image/png'; f.href = l.href; document.head.appendChild(f);
+  } catch(e){}
+}
+
+/* ---------- boot ---------- */
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { $('setModal').classList.remove('open'); drawer(false); } });
+$('setModal').addEventListener('click', function(e){ if (e.target === $('setModal')) $('setModal').classList.remove('open'); });
+(function(){
+  var t = lsGet(K.theme, 'light'); setTheme(t === 'dark' ? 'dark' : 'light', false);
+  var a = lsGet(K.accent, ''); setAccent(/^#[0-9a-f]{6}$/i.test(a) ? a : '#5C3D2E', false); if (/^#[0-9a-f]{6}$/i.test(a)) $('accCustom').value = a;
+  var c = lsGet(K.cur, 'USD'); curCode = SYM[c] ? c : 'USD'; $('curSel').value = curCode; $('curBtnM').textContent = SYM[curCode];
+  $('txDate').value = todayYmd();
+  makeIcon(); gateInit(); applyLicense(); fillLabelForm(); renderHub(); renderFinances(); updateQuickTools('f'); renderDiag();
+  bwTrack('pro_app_open');
+})();
+})();
+</script>
+</body>
+</html>

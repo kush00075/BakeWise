@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BakeWise — Bakery Order Pipeline, Deposit &amp; Baking Calendar Studio</title>
+<meta name="description" content="Manage custom bakery orders, deposits, unpaid balances, baking calendar and weekly prep lists offline. Built for home bakers and cottage food businesses.">
+<meta name="theme-color" content="#3E6B4E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BakeWise Orders">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-97M28F1LK6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-97M28F1LK6');
+function bwTrack(ev, p){ try { gtag('event', ev, p || {}); } catch (e) {} }
+</script>
+<style>
+:root{
+  --bg:#FAF7F2; --side:#F2EBE0; --card:#FFFFFF; --sec:#F2EBE0; --bd:#E6DDD0;
+  --ink:#231A15; --mut:#78685C;
+  --accent:#3E6B4E; --accent-on:#FFFFFF; --accent-soft:rgba(62,107,78,.10); --accent-border:rgba(62,107,78,.28);
+  --good:#3E6B4E; --warn:#C47B1B; --bad:#B9382C;
+  --shadow:0 4px 20px rgba(35,26,21,.05);
+  --paper:#FFFCF4; --paper-ink:#2B211B; --paper-mut:#8A7766; --paper-rule:#CDBFAE;
+  --fd:'Fraunces',Georgia,serif; --fb:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
+  --tabh:56px; --mbarh:54px;
+}
+[data-theme="dark"]{
+  --bg:#181310; --side:#201915; --card:#271F1B; --sec:#332924; --bd:#43362F;
+  --ink:#F6EFE6; --mut:#B5A598; --accent:#3E6B4E; --accent-on:#FFFFFF; --shadow:0 4px 20px rgba(0,0,0,.35);
+  --accent-hi:var(--accent-lift,#6EC28B); --good:#6EC28B; --warn:#EAA949; --bad:#F2796E;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;min-width:0;max-width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--fm);font-variant-numeric:tabular-nums}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- shell ---------- */
+.app{display:block}
+.rail{display:none}
+.mtop{position:sticky;top:0;z-index:800;display:flex;align-items:center;gap:8px;min-height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:var(--side);border-bottom:1px solid var(--bd);flex-wrap:nowrap;overflow:hidden}
+.mtop .brand-m{display:flex;align-items:center;gap:8px;font:800 19px var(--fd);flex:1 1 auto;min-width:0;white-space:nowrap}
+.mtop .actions{display:flex;align-items:center;gap:6px;flex:none}
+.bm{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.bm svg{width:21px;height:21px}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;padding:0}
+.pill-btn{height:34px;border-radius:999px;border:1px solid var(--bd);background:var(--card);padding:0 11px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--ink)}
+.main{padding:16px 14px calc(var(--tabh) + var(--mbarh) + 28px + env(safe-area-inset-bottom));min-width:0}
+body:not([data-view="orders"]) .main{padding-bottom:calc(var(--tabh) + 28px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:900;display:grid;grid-template-columns:repeat(4,1fr);background:var(--side);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .navb{position:relative;min-height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--mut)}
+.tabbar .navb.on{color:var(--accent-hi,var(--accent))}
+.tabbar .navb.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--accent)}
+.mbar{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));z-index:880;height:var(--mbarh);display:none;align-items:center;gap:8px;padding:0 12px;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -6px 18px rgba(35,26,21,.08)}
+body[data-view="orders"] .mbar{display:flex}
+.mbar .txt{flex:1;min-width:0;font:500 12.5px var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .txt b{font-weight:600}
+
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.page-h h2{font-size:28px;line-height:1.1}
+.page-h p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.eyebrow{font:600 11px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-hi,var(--accent))}
+
+/* ---------- cards & controls ---------- */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--shadow)}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>span,.lbl{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+.fld input,.fld select,.fld textarea{width:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--bd);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--accent-border);background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-style:dashed;border-color:var(--accent-border);color:var(--accent-hi,var(--accent))}
+.hint{font-size:12.5px;color:var(--mut)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=search]{flex:1 1 200px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:0 13px;min-height:34px;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.chip.on,.chip:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hi,var(--accent))}
+.empty{padding:20px;text-align:center;color:var(--mut);font-size:14px;border:1px dashed var(--bd);border-radius:14px;margin-bottom:10px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.kpi.warn::before{background:var(--warn)}
+.kpi .v{font:800 25px/1.15 var(--fd);margin-top:3px}
+.kpi .l{font-size:11.5px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+.kpi .s{font-size:11.5px;color:var(--mut);margin-top:2px;font-family:var(--fm)}
+
+/* status & due badges */
+.pill{display:inline-flex;white-space:nowrap;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-weight:700;font-size:11.5px;border:1px solid currentColor}
+.pill.st-inquiry{color:var(--mut);background:var(--sec)}
+.pill.st-deposit{color:#9B3B5A;background:rgba(155,59,90,.11)}
+[data-theme="dark"] .pill.st-deposit{color:#E488A6;background:rgba(228,136,166,.14)}
+.pill.st-baking{color:var(--warn);background:rgba(196,123,27,.13)}
+.pill.st-ready{color:var(--accent-hi,var(--accent));background:var(--accent-soft)}
+.pill.st-completed{color:var(--good);background:rgba(62,107,78,.13)}
+.pill.clickable{cursor:pointer}
+.pill.clickable:hover{filter:brightness(.94)}
+.due-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font:600 11px var(--fm);background:var(--sec);color:var(--mut)}
+.due-badge.soon{background:rgba(196,123,27,.14);color:var(--warn)}
+.due-badge.over{background:rgba(185,56,44,.14);color:var(--bad)}
+.due-badge.done{background:rgba(62,107,78,.12);color:var(--good)}
+.allergen-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;font:700 11.5px var(--fb);color:#B9382C;background:rgba(185,56,44,.11);border:1px solid rgba(185,56,44,.32)}
+[data-theme="dark"] .allergen-pill{color:#F2796E}
+
+/* ---------- Order Board Split + Cards ---------- */
+.split{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.receipt-col{display:none}
+.olist{display:flex;flex-direction:column;gap:10px}
+.ocard{padding:14px 16px;cursor:pointer;transition:.15s;border:1.5px solid var(--bd);display:flex;flex-direction:column;gap:8px}
+.ocard:hover{border-color:var(--accent-border)}
+.ocard.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow)}
+.ocard .otop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ocard h4{margin:0;font:700 17.5px/1.2 var(--fd)}
+.ocard .osub{font-size:13.5px;color:var(--ink);line-height:1.35}
+.ocard .ometa{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px;color:var(--mut)}
+.ocard .ofoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--bd)}
+.ocard .bal{font:600 13px var(--fm)}
+.ocard .bal.due{color:var(--warn)}
+.ocard .bal.paid{color:var(--good)}
+.ocard .oacts{display:flex;gap:6px;align-items:center}
+
+/* ---------- Sticky Paper Order Ticket ---------- */
+.ticket-wrap{filter:drop-shadow(0 6px 14px rgba(35,26,21,.14));margin-bottom:12px}
+.ticket{position:relative;background:var(--paper);color:var(--paper-ink);padding:14px 16px 18px;--good:#3E6B4E;--warn:#B06A10;--bad:#B9382C;border-radius:5px 5px 0 0;background-image:repeating-linear-gradient(0deg,rgba(150,120,80,.035) 0 1px,transparent 1px 3px)}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:radial-gradient(circle at 6px 0,var(--paper) 5.5px,transparent 6px) repeat-x;background-size:12px 7px}
+.t-head{text-align:center}
+.t-shop{font:600 10.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-mut)}
+.t-title{font:700 19px/1.2 var(--fd);margin:4px 0 2px;overflow-wrap:anywhere}
+.t-sub{font:400 11.5px var(--fm);color:var(--paper-mut)}
+.rule{border-top:1.5px dashed var(--paper-rule);margin:8px 0}
+.ln{display:flex;justify-content:space-between;gap:10px;font:400 12.5px var(--fm);padding:2px 0;font-variant-numeric:tabular-nums}
+.ln small{display:block;color:var(--paper-mut);font-size:11px}
+.ln b{font-weight:600;white-space:nowrap}
+.t-sec{font:700 10px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-mut);margin-bottom:3px}
+.t-big{font:800 28px/1.05 var(--fd);color:var(--accent);margin:2px 0}
+.t-big.due{color:#B06A10}
+.t-item{font-size:13px;line-height:1.4;color:var(--paper-ink);margin:2px 0 4px}
+.t-qpay{display:flex;gap:6px;margin-top:6px}
+.t-qpay button{flex:1;min-height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--paper-rule);background:#fff;color:#2B211B;font-size:11.5px;font-weight:600}
+.t-qpay button:hover{border-color:var(--accent);color:var(--accent)}
+.chk-list{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.chk-row{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;color:var(--paper-ink)}
+.chk-row input{width:16px;height:16px;accent-color:var(--accent);margin:0;padding:0;flex:none}
+.chk-row.done span{text-decoration:line-through;color:var(--paper-mut)}
+.t-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.t-actions .btn{width:100%;min-height:38px;padding:0 8px}
+.t-actions .btn.primary{grid-column:1 / -1}
+.t-actions .btn:not(.primary){background:#fff;color:#2B211B;border-color:var(--paper-rule)}
+[data-theme="dark"] .ticket .pill.st-deposit{color:#9B3B5A;background:rgba(155,59,90,.12)}
+[data-theme="dark"] .ticket .pill.st-ready{color:#3E6B4E}
+[data-theme="dark"] .ticket .allergen-pill{color:#B9382C}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:950;pointer-events:none}
+.drawer .scrim{position:absolute;inset:0;background:rgba(24,19,16,.5);opacity:0;transition:.3s}
+.drawer .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.drawer.open{pointer-events:auto}
+.drawer.open .scrim{opacity:1}
+.drawer.open .sheet{transform:none}
+.drawer .grab{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}
+
+/* ---------- Calendar ---------- */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.cal-head h3{font-size:21px}
+.cal-nav{display:flex;gap:6px;align-items:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-dow{padding:8px 6px;text-align:center;font:700 11px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--sec);border-bottom:1px solid var(--bd)}
+.cal-day{min-height:86px;padding:6px;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);cursor:pointer;display:flex;flex-direction:column;gap:4px;background:var(--card);transition:.12s;min-width:0}
+.cal-day:nth-child(7n){border-right:0}
+.cal-day.out{background:var(--sec);opacity:.55}
+.cal-day:hover{background:var(--accent-soft)}
+.cal-day.sel{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+.cal-day .dn{font:700 12.5px var(--fm);display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:50%}
+.cal-day.today .dn{background:var(--accent);color:#fff}
+.cal-ev{font:600 11px var(--fb);padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--sec);color:var(--ink);border-left:3px solid var(--accent)}
+.cal-ev.st-baking{border-left-color:var(--warn)}
+.cal-ev.st-deposit{border-left-color:#9B3B5A}
+.cal-ev.st-inquiry{border-left-color:var(--mut)}
+.cal-ev.st-completed{border-left-color:var(--good);opacity:.72}
+.agenda-card{padding:16px 18px;margin-top:16px}
+.tl-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 0;border-bottom:1px dashed var(--bd)}
+.tl-row:last-child{border-bottom:0}
+
+/* ---------- Prep & Shopping ---------- */
+.shop-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:8px;margin-bottom:12px}
+.srow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--sec);margin-bottom:7px}
+.srow input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);margin:0;padding:0;flex:none}
+.srow .sn{flex:1;font-weight:600;font-size:14px}
+.srow.done .sn{text-decoration:line-through;color:var(--mut)}
+.srow .sq{font:500 12.5px var(--fm);color:var(--mut)}
+.tag{font-size:11px;font-weight:600;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:2px 9px}
+.rm{flex:0 0 32px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--card);font-size:18px;line-height:1;color:var(--mut);padding:0}
+.rm:hover{color:var(--bad);border-color:var(--bad)}
+
+/* ---------- Tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+td:first-child{white-space:normal;min-width:140px}
+th{font:700 11px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--sec)}
+td.n,th.n{text-align:right}
+td.n{font-family:var(--fm);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(24,19,16,.55);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.mbox{width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mbox h3{font-size:23px;margin-bottom:4px}
+.mbox .lead{color:var(--mut);margin:0 0 14px;font-size:14px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--bd);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sw-custom{width:44px;height:38px;padding:2px;border-radius:10px}
+.sect{border-top:1px dashed var(--bd);margin-top:18px;padding-top:16px}
+.sect h4{margin:0 0 8px;font:700 15px var(--fb)}
+textarea.code{width:100%;min-height:84px;font:12px var(--fm);resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--mbarh) + 24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:1200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#printSheet{display:none}
+
+/* ---------- mobile ---------- */
+@media (max-width: 960px){
+  input,select,textarea{font-size:16px!important}
+  .grid2,.grid3,.shop-form{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cal-day{min-height:60px;padding:4px}
+  .cal-ev{font-size:10px;padding:1px 4px}
+  .page-h h2{font-size:24px}
+  .btn{min-height:46px}
+  .btn.sm{min-height:40px}
+  .chip{min-height:38px}
+  .mbox{padding:20px}
+  .modal{align-items:flex-end;padding:0}
+  .mbox{border-radius:20px 20px 0 0;max-height:92vh}
+  .receipt-col{display:none!important}
+}
+/* ---------- desktop ---------- */
+@media (min-width: 960px){
+  .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+  .mtop,.tabbar,.mbar{display:none!important}
+  .rail{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--bd);padding:22px 14px 16px}
+  .main{padding:26px 30px}
+  body:not([data-view="orders"]) .main{padding-bottom:28px}
+  .toast{bottom:28px}
+  .receipt-col{display:block}
+  .modal{align-items:center;padding:16px}
+}
+@media (min-width: 1100px){
+  .split{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+  .receipt-col{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;padding:0 2px 10px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+}
+.rail .brand{display:flex;align-items:center;gap:11px;padding:0 6px 18px}
+.rail .brand .bm{width:42px;height:42px;border-radius:13px}
+.rail .brand .bm svg{width:26px;height:26px}
+.rail .brand b{display:block;font:800 21px/1.1 var(--fd)}
+.rail .brand small{display:block;font:600 9.5px var(--fb);letter-spacing:.18em;color:var(--mut);margin-top:2px}
+.hubbtn{margin:0 0 14px;justify-content:flex-start}
+.rail nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.rail .navb{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:0 14px;min-height:46px;border-radius:12px;font-weight:600;color:var(--mut);position:relative}
+.rail .navb:hover{background:rgba(120,90,60,.08);color:var(--ink)}
+.rail .navb.on{background:var(--card);color:var(--accent-hi,var(--accent));box-shadow:var(--shadow);border:1px solid var(--bd)}
+.rail .navb.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.rail .foot{border-top:1px dashed var(--bd);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.lic{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-hi,var(--accent));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot .row{display:flex;gap:8px}
+.foot select{flex:1;padding:7px 8px;font-size:13px;font-weight:600}
+
+/* ---------- print ---------- */
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .rail,.mtop,.tabbar,.mbar,.drawer,.modal,.toast,.app{display:none!important}
+  #printSheet{display:block!important;font:13px/1.45 var(--fb);color:#000;padding:0}
+  #printSheet h1{font:800 24px var(--fd);margin:0}
+  #printSheet h2{font:700 15px var(--fd);margin:16px 0 6px;border-bottom:1.5px solid #000;padding-bottom:3px}
+  #printSheet table{font-size:12.5px}
+  #printSheet th{background:#eee;color:#000}
+  #printSheet th,#printSheet td{padding:5px 8px;border-bottom:1px solid #bbb}
+  #printSheet .big{font:800 20px var(--fd)}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body data-view="orders">
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- calendar-check / order-board brand mark -->
+  <symbol id="i-brand" viewBox="0 0 24 24">
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M8 3v4M16 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M8.8 15l2.2 2.2 4.4-4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-orders" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-prep" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
+  <symbol id="i-rev" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.2" style="fill:var(--card)"/><circle cx="15" cy="12" r="2.2" style="fill:var(--card)"/><circle cx="10" cy="18" r="2.2" style="fill:var(--card)"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7 7 0 0 0 10 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- Desktop sidebar rail -->
+  <aside class="rail" aria-label="Main navigation">
+    <div class="brand">
+      <div class="bm"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div>
+      <div><b>BakeWise</b><small>ORDER &amp; BAKING PLANNER</small></div>
+    </div>
+    <a id="hubBackBtn" class="btn sm hubbtn" href="../index.html" hidden>← Bakery Hub</a>
+    <nav>
+      <button type="button" class="navb on" data-view="orders"><svg class="ic"><use href="#i-orders"/></svg>Order Board</button>
+      <button type="button" class="navb" data-view="calendar"><svg class="ic"><use href="#i-cal"/></svg>Baking Calendar</button>
+      <button type="button" class="navb" data-view="prep"><svg class="ic"><use href="#i-prep"/></svg>Prep &amp; Shopping</button>
+      <button type="button" class="navb" data-view="revenue"><svg class="ic"><use href="#i-rev"/></svg>Revenue &amp; Balances</button>
+    </nav>
+    <div class="foot">
+      <div class="lic" id="licPill">Licensed</div>
+      <div class="row">
+        <select id="curSel" aria-label="Currency">
+          <option value="USD">$</option><option value="GBP">£</option><option value="EUR">€</option><option value="CAD">CA$</option><option value="AUD">A$</option><option value="TRY">₺</option>
+        </select>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle espresso dark mode" title="Dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button type="button" class="icon-btn" id="setBtn" aria-label="Settings and backup" title="Settings &amp; backup"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <div style="min-width:0">
+    <!-- Mobile top header -->
+    <header class="mtop">
+      <div class="brand-m"><div class="bm"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div><span>BakeWise</span></div>
+      <div class="actions">
+        <a id="hubBackBtnM" class="pill-btn" href="../index.html" hidden>← Hub</a>
+        <button type="button" class="pill-btn" id="curBtnM" aria-label="Change currency">$</button>
+        <button type="button" class="icon-btn" id="themeBtnM" aria-label="Toggle dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button type="button" class="icon-btn" id="setBtnM" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ============ TAB 1: ORDER BOARD ============ -->
+      <section class="view active" id="view-orders">
+        <div class="page-h">
+          <div><div class="eyebrow">Order Pipeline</div><h2>Every bake, on schedule.</h2><p>Track deposits, allergens, kitchen progress and client hand-offs in one board.</p></div>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><div class="l">Active Orders</div><div class="v" id="kpiActive">0</div><div class="s" id="kpiActiveSub"></div></div>
+          <div class="card kpi"><div class="l">Due Next 7 Days</div><div class="v" id="kpiSoon">0</div><div class="s">upcoming bakes</div></div>
+          <div class="card kpi warn"><div class="l">Balances Pending</div><div class="v mono" id="kpiPending">$0.00</div><div class="s">unpaid active</div></div>
+          <div class="card kpi"><div class="l">Collected Revenue</div><div class="v mono" id="kpiCollected">$0.00</div><div class="s">paid to date</div></div>
+        </div>
+
+        <div class="split">
+          <div>
+            <div class="toolbar">
+              <input type="search" id="ordSearch" placeholder="Search client, item or contact…" aria-label="Search orders">
+              <button type="button" class="btn primary" id="newOrdBtn"><svg class="ic"><use href="#i-plus"/></svg>New Order</button>
+            </div>
+            <div class="pills" id="ordPills"></div>
+            <div class="olist" id="ordList"></div>
+          </div>
+          <aside class="receipt-col" id="receiptDesk" aria-label="Live paper order ticket"></aside>
+        </div>
+      </section>
+
+      <!-- ============ TAB 2: BAKING CALENDAR ============ -->
+      <section class="view" id="view-calendar">
+        <div class="page-h">
+          <div><div class="eyebrow">Baking Calendar</div><h2>Monthly Schedule</h2><p>Click any date to inspect orders due or schedule a new bake.</p></div>
+          <button type="button" class="btn primary" id="calNewBtn"><svg class="ic"><use href="#i-plus"/></svg>New Order</button>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <div class="cal-head">
+            <h3 id="calTitle">Month Year</h3>
+            <div class="cal-nav">
+              <button type="button" class="btn sm" id="calPrev" aria-label="Previous month">‹</button>
+              <button type="button" class="btn sm" id="calToday">Today</button>
+              <button type="button" class="btn sm" id="calNext" aria-label="Next month">›</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="card agenda-card" id="dayAgenda"></div>
+
+        <div class="card agenda-card">
+          <div class="eyebrow">Production Timeline</div>
+          <h3 style="font-size:20px;margin:2px 0 8px">Next 7 Days Bake &amp; Prep Timeline</h3>
+          <div id="weekTimeline"></div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 3: PREP & SHOPPING LIST ============ -->
+      <section class="view" id="view-prep">
+        <div class="page-h">
+          <div><div class="eyebrow">Kitchen Operations</div><h2>Weekly Prep &amp; Shopping List</h2><p>Auto-compiled bake queue, boxes needed and your editable shopping checklist.</p></div>
+          <button type="button" class="btn primary" id="printPrepBtn">Print Prep &amp; Shopping List</button>
+        </div>
+        <div class="pills" id="prepPills"></div>
+
+        <div class="grid2" style="margin-bottom:16px;align-items:start">
+          <div class="card" style="padding:18px">
+            <div class="eyebrow">Bake Queue</div>
+            <h3 style="font-size:19px;margin:2px 0 10px" id="bakeQueueHead">Orders to Bake</h3>
+            <div id="bakeQueue"></div>
+          </div>
+          <div class="card" style="padding:18px">
+            <div class="eyebrow">Boxes, Drums &amp; Supplies</div>
+            <h3 style="font-size:19px;margin:2px 0 10px">Packaging Needed</h3>
+            <div id="packNeeded"></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <div><div class="eyebrow">Checklist</div><h3 style="font-size:20px;margin-top:2px">Interactive Shopping &amp; Prep List</h3></div>
+            <button type="button" class="btn sm" id="clearShopBtn">Clear Checked</button>
+          </div>
+          <div class="shop-form">
+            <input type="text" id="shName" placeholder="Add item (e.g. Unsalted Butter, 10&quot; Drums)" aria-label="Shopping item">
+            <input type="text" id="shQty" placeholder="Qty (e.g. 4 lbs)" aria-label="Quantity">
+            <select id="shCat" aria-label="Category"><option>Ingredients</option><option>Packaging</option><option>Decor / Florals</option><option>Other</option></select>
+            <button type="button" class="btn primary" id="shAddBtn">Add</button>
+          </div>
+          <div id="shopList"></div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 4: REVENUE & BALANCES ============ -->
+      <section class="view" id="view-revenue">
+        <div class="page-h"><div><div class="eyebrow">Cashflow &amp; Clients</div><h2>Payments, Balances &amp; Monthly Summary</h2><p>Never miss a remaining balance before pickup or delivery.</p></div></div>
+
+        <div class="card" style="padding:18px;margin-bottom:18px">
+          <div class="eyebrow">Action Needed</div>
+          <h3 style="font-size:20px;margin:2px 0 10px">Unpaid Balances &amp; Deposit Alerts</h3>
+          <div id="unpaidList"></div>
+        </div>
+
+        <div class="grid2" style="align-items:start">
+          <div>
+            <h3 style="font-size:20px;margin:0 0 10px">Monthly Revenue &amp; Cashflow</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Month</th><th class="n">Orders</th><th class="n">Order Value</th><th class="n">Collected</th><th class="n">Pending</th></tr></thead>
+                <tbody id="monthBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:20px;margin:0 0 10px">Client Directory</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Client</th><th class="n">Orders</th><th class="n">Total Spend</th><th class="n">Balance Due</th></tr></thead>
+                <tbody id="clientBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile sticky summary bar -->
+<div class="mbar" id="mbar">
+  <div class="txt" id="mbarText"></div>
+  <button type="button" class="btn primary sm" id="mbarBtn">Ticket ▲</button>
+</div>
+
+<!-- Mobile bottom tab bar -->
+<nav class="tabbar" aria-label="Main navigation">
+  <button type="button" class="navb on" data-view="orders"><svg class="ic"><use href="#i-orders"/></svg>Orders</button>
+  <button type="button" class="navb" data-view="calendar"><svg class="ic"><use href="#i-cal"/></svg>Calendar</button>
+  <button type="button" class="navb" data-view="prep"><svg class="ic"><use href="#i-prep"/></svg>Prep List</button>
+  <button type="button" class="navb" data-view="revenue"><svg class="ic"><use href="#i-rev"/></svg>Revenue</button>
+</nav>
+
+<!-- Mobile Ticket drawer -->
+<div class="drawer" id="drawer">
+  <div class="scrim" id="drawerScrim"></div>
+  <div class="sheet"><div class="grab"></div><div id="drawerBody"></div><button type="button" class="btn" id="drawerClose" style="width:100%">Close</button></div>
+</div>
+
+<!-- Add / Edit Order Modal -->
+<div class="modal" id="ordModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="mhead">
+      <div><h3 id="omTitle">New Bakery Order</h3><p class="lead">Log order details, packaging, allergens and deposit.</p></div>
+      <button type="button" class="icon-btn" id="omClose" aria-label="Close">×</button>
+    </div>
+    <div id="importBar" class="note" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px" hidden>
+      <span style="font-size:12.5px"><b>Suite Sync:</b> Import from BakeWise Cake Quote?</span>
+      <div style="display:flex;gap:6px;flex:1;min-width:190px">
+        <select id="importSel" style="flex:1;padding:6px 8px;font-size:13px"></select>
+        <button type="button" class="btn sm primary" id="importBtn">Import</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>Client Name *</span><input id="omClient" type="text" maxlength="60" placeholder="e.g. Clara Bennett"></label>
+      <label class="fld"><span>Contact (Phone / Email)</span><input id="omContact" type="text" maxlength="80" placeholder="(555) 234-5678"></label>
+      <label class="fld"><span>Due / Event Date *</span><input id="omDate" type="date"></label>
+      <label class="fld"><span>Pickup / Delivery Time</span><input id="omTime" type="time" value="11:00"></label>
+      <label class="fld"><span>Fulfillment</span>
+        <select id="omFulfill"><option value="Pickup">Studio Pickup</option><option value="Delivery">Delivery</option></select></label>
+      <label class="fld"><span>Status</span>
+        <select id="omStatus"><option>Inquiry</option><option>Deposit Paid</option><option>Baking</option><option>Ready</option><option>Completed</option></select></label>
+      <label class="fld" style="grid-column:1/-1"><span>Delivery Address / Pickup Note</span><input id="omLoc" type="text" maxlength="100" placeholder="Studio Pickup or street address"></label>
+      <label class="fld" style="grid-column:1/-1"><span>Order Items &amp; Flavors *</span><textarea id="omItems" rows="2" placeholder="e.g. 2-Tier Lemon Raspberry Cake (8&quot;+6&quot;), Swiss Meringue Buttercream"></textarea></label>
+      <label class="fld"><span>Packaging Needed</span><input id="omPack" type="text" maxlength="100" placeholder="e.g. 10&quot; Cake Box, 10&quot; Drum"></label>
+      <label class="fld"><span>Allergens / Dietary</span><input id="omAllergens" type="text" maxlength="80" placeholder="e.g. Nut-Free, Gluten-Free (or None)"></label>
+      <label class="fld"><span id="omTotLbl">Total Price ($)</span><input id="omTotal" type="number" min="0" step="0.5" inputmode="decimal"></label>
+      <label class="fld"><span id="omPaidLbl">Deposit / Amount Paid ($)</span><input id="omPaid" type="number" min="0" step="0.5" inputmode="decimal"></label>
+      <label class="fld" style="grid-column:1/-1"><span>Internal Kitchen Notes</span><input id="omNotes" type="text" maxlength="140" placeholder="Design refs, topper details, client preferences…"></label>
+    </div>
+    <div class="err" id="omErr"></div>
+    <div style="display:flex;gap:10px;margin-top:6px"><button type="button" class="btn" id="omCancel" style="flex:1">Cancel</button><button type="button" class="btn primary" id="omSave" style="flex:1">Save Order</button></div>
+  </div>
+</div>
+
+<!-- Activation gate -->
+<div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="mbox">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="bm" style="width:44px;height:44px"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div><div class="eyebrow">BakeWise · Order &amp; Baking Planner</div></div>
+    <div id="gStep1">
+      <h3 id="gTitle">Welcome to your order planner</h3>
+      <p class="lead">Step 1 of 2 — enter the license key from your purchase.</p>
+      <label class="fld"><span>License key</span><input id="gKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter your key"></label>
+      <div class="err" id="gErr"></div>
+      <button type="button" class="btn primary" id="gNext" style="width:100%">Continue</button>
+    </div>
+    <div id="gStep2" hidden>
+      <h3>Make it yours</h3>
+      <p class="lead">Step 2 of 2 — this appears on your printed order tickets and client reminders.</p>
+      <label class="fld"><span>Your name / bakery name</span><input id="gName" type="text" maxlength="60" placeholder="e.g. Maple &amp; Rye Bakehouse"></label>
+      <div class="err" id="gErr2"></div>
+      <button type="button" class="btn primary" id="gDone" style="width:100%">Open my planner</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal" id="setModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="mhead"><div><h3>Workspace Settings</h3><p class="lead">Personalize BakeWise Order Planner and back up your data.</p></div><button type="button" class="icon-btn" id="setClose" aria-label="Close settings">×</button></div>
+    <label class="fld"><span>Bakery name (shown on order tickets, reminders &amp; printouts)</span><input id="setBakery" type="text" maxlength="60"></label>
+    <div class="sect"><h4>Accent color</h4><div class="swatches" id="swatches"></div></div>
+    <div class="sect">
+      <h4>Backup &amp; Restore</h4>
+      <p class="hint" style="margin:0 0 8px">One code backs up your orders, shopping list, currency, theme and license.</p>
+      <textarea class="code" id="bkCode" placeholder="BWORD1:..." spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="bkExport">Export code</button><button type="button" class="btn sm" id="bkCopy">Copy</button><button type="button" class="btn sm" id="bkImport">Restore from code</button></div>
+    </div>
+    <div class="sect"><h4>License</h4><p class="hint" id="setLic" style="margin:0 0 8px"></p><button type="button" class="btn sm danger" id="deact">Deactivate this device</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- storage ---------- */
+var K = {
+  orders:'bw_ord_orders', shop:'bw_ord_shop',
+  key:'bw_ord_activation_key', code:'bw_ord_license_code', user:'bw_ord_license_user',
+  theme:'bw_ord_theme', accent:'bw_ord_accent', cur:'bw_ord_currency', bakery:'bw_ord_bakery_name'
+};
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function jGet(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+function jSet(k, v){ lsSet(k, JSON.stringify(v)); }
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function uid(){ return 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+var SYM = { USD:'$', GBP:'£', EUR:'€', CAD:'CA$', AUD:'A$', TRY:'₺' };
+var CURS = ['USD','GBP','EUR','CAD','AUD','TRY'];
+var curCode = 'USD';
+function fmt(n){ var a = Math.abs(num(n)); return (num(n) < 0 && a >= 0.005 ? '-' : '') + SYM[curCode] + a.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+var toastT;
+function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function bakeryName(){ return lsGet(K.bakery, '') || lsGet('bw_cost_bakery_name', '') || lsGet('bw_cake_bakery_name', '') || lsGet(K.user, '') || 'Your Bakery'; }
+
+/* date helpers (local timezone safe) */
+function todayLocal(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function relDate(days){ var d = todayLocal(); d.setDate(d.getDate() + days); return ymd(d); }
+function parseYmd(s){ if (!s) return null; var p = s.split('-'); if (p.length !== 3) return null; return new Date(+p[0], +p[1] - 1, +p[2]); }
+function daysDiff(s){ var d = parseYmd(s); if (!d) return 999; return Math.round((d - todayLocal()) / 86400000); }
+function fmtDate(s){ var d = parseYmd(s); if (!d) return 'Date TBD'; return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); }
+function fmtTime(t){
+  if (!t) return '';
+  var p = t.split(':'); if (p.length < 2) return t;
+  var h = +p[0], m = p[1], ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return h + ':' + m + ' ' + ap;
+}
+function dueInfo(o){
+  if (o.status === 'Completed') return { txt:'Completed', cls:'done' };
+  var d = daysDiff(o.date);
+  if (d < 0) return { txt:Math.abs(d) + 'd overdue', cls:'over' };
+  if (d === 0) return { txt:'Due Today', cls:'soon' };
+  if (d === 1) return { txt:'Tomorrow', cls:'soon' };
+  if (d <= 7) return { txt:'In ' + d + ' days', cls:'soon' };
+  return { txt:'In ' + d + ' days', cls:'' };
+}
+function balOf(o){ return Math.max(0, num(o.total) - num(o.paid)); }
+
+var STATUSES = ['Inquiry','Deposit Paid','Baking','Ready','Completed'];
+var ST_CLS = { 'Inquiry':'st-inquiry', 'Deposit Paid':'st-deposit', 'Baking':'st-baking', 'Ready':'st-ready', 'Completed':'st-completed' };
+var STEPS = ['Shop Ingredients','Bake','Fill & Decorate','Box & Label','Pickup / Deliver'];
+var ACCENTS = [['Pistachio','#3E6B4E'],['Terracotta','#B84A27'],['Berry Jam','#9B3B5A'],['Honey Caramel','#B5761E'],['Espresso','#5C3D2E']];
+
+/* ---------- starter data (dynamic relative dates) ---------- */
+function starterOrders(){
+  return [
+    {
+      id:'ord_101', num:'BW-101', client:'Clara Bennett', contact:'(555) 214-8890 · clara@example.com',
+      date:relDate(2), time:'11:00', fulfill:'Pickup', loc:'Studio Pickup',
+      status:'Baking', items:'2-Tier Lemon Raspberry Birthday Cake (8"+6"), Lemon Curd & Swiss Meringue',
+      pack:'10" Tall Cake Box, 10" Gold Drum, 6" Board', allergens:'Nut-Free',
+      total:285.00, paid:142.50, notes:'Soft blush buttercream + fresh raspberries on top',
+      steps:[true,true,false,false,false]
+    },
+    {
+      id:'ord_102', num:'BW-102', client:'Hannah & Mark Reyes', contact:'(555) 390-4412',
+      date:relDate(5), time:'14:00', fulfill:'Delivery', loc:'124 Oak St',
+      status:'Deposit Paid', items:'4 Dozen Brown-Butter Chocolate Chip Cookies & 24 Vanilla Bean Cupcakes',
+      pack:'2× 12-Count Cupcake Boxes, 4× Cookie Bakery Boxes, Ribbon', allergens:'None',
+      total:248.00, paid:124.00, notes:'Leave with event coordinator at side porch',
+      steps:[true,false,false,false,false]
+    },
+    {
+      id:'ord_103', num:'BW-103', client:'Devon Patel', contact:'devon.patel@example.com',
+      date:relDate(9), time:'09:30', fulfill:'Pickup', loc:'Studio Pickup',
+      status:'Deposit Paid', items:'Custom Sourdough Artisan Gift Boxes (×6) — Country Boule + Honey Butter',
+      pack:'6× Kraft Window Boxes, Parchment Twine & Care Cards', allergens:'None',
+      total:132.00, paid:132.00, notes:'Corporate thank-you gifts — paid in full via invoice',
+      steps:[false,false,false,false,false]
+    },
+    {
+      id:'ord_104', num:'BW-104', client:'Sophia Morales', contact:'(555) 782-1045 · sophia@example.com',
+      date:relDate(18), time:'13:00', fulfill:'Delivery', loc:'Willow Creek Barn',
+      status:'Inquiry', items:'3-Tier Floral Wedding Cake (6"+8"+10") — Vanilla Bean & Almond Velvet',
+      pack:'12" Heavy Drum, 12" Tall Transport Box, Wooden Dowels', allergens:'Gluten-Free Top Tier',
+      total:890.00, paid:0.00, notes:'Awaiting 50% retainer deposit; florist dropping off greenery at noon',
+      steps:[false,false,false,false,false]
+    },
+    {
+      id:'ord_105', num:'BW-105', client:'Rachel Kim', contact:'(555) 604-3319',
+      date:relDate(-4), time:'10:00', fulfill:'Pickup', loc:'Studio Pickup',
+      status:'Completed', items:'24 Vintage Piped Cupcakes (Baby Shower — Sage & Cream)',
+      pack:'2× 12-Count Cupcake Boxes w/ Inserts', allergens:'None',
+      total:112.00, paid:112.00, notes:'Client loved them! Repeat customer.',
+      steps:[true,true,true,true,true]
+    }
+  ];
+}
+function starterShop(){
+  return [
+    {id:'sh_1', name:'Unsalted Butter (European style)', qty:'5 lbs', cat:'Ingredients', done:true},
+    {id:'sh_2', name:'Fresh Raspberries & Organic Lemons', qty:'3 pints + 6', cat:'Ingredients', done:false},
+    {id:'sh_3', name:'10" Tall Cake Box & 10" Gold Drum', qty:'1 set', cat:'Packaging', done:false},
+    {id:'sh_4', name:'12-Count Cupcake Boxes w/ Inserts', qty:'2 boxes', cat:'Packaging', done:false},
+    {id:'sh_5', name:'Satin Sage Ribbon & Allergen Labels', qty:'1 roll', cat:'Decor / Florals', done:false}
+  ];
+}
+
+/* ---------- state ---------- */
+var orders = jGet(K.orders, null);
+if (!Array.isArray(orders)) { orders = starterOrders(); jSet(K.orders, orders); }
+var shop = jGet(K.shop, null);
+if (!Array.isArray(shop)) { shop = starterShop(); jSet(K.shop, shop); }
+
+var view = 'orders', stFilter = 'All', prepDays = 7;
+var selId = orders[0] ? orders[0].id : null;
+var calDate = todayLocal();
+var calYear = calDate.getFullYear(), calMonth = calDate.getMonth(), calSel = ymd(calDate);
+
+function getOrd(id){ for (var i = 0; i < orders.length; i++) if (orders[i].id === id) return orders[i]; return null; }
+function saveOrders(){ jSet(K.orders, orders); }
+function saveShop(){ jSet(K.shop, shop); }
+function sortOrders(list){
+  return list.slice().sort(function(a, b){
+    var ac = a.status === 'Completed' ? 1 : 0, bc = b.status === 'Completed' ? 1 : 0;
+    if (ac !== bc) return ac - bc;
+    return String(a.date || '9999').localeCompare(String(b.date || '9999'));
+  });
+}
+
+/* ---------- KPIs ---------- */
+function renderKPIs(){
+  var active = orders.filter(function(o){ return o.status !== 'Completed'; });
+  var soon = active.filter(function(o){ var d = daysDiff(o.date); return d >= 0 && d <= 7; });
+  var pending = active.reduce(function(s, o){ return s + balOf(o); }, 0);
+  var collected = orders.reduce(function(s, o){ return s + Math.max(0, num(o.paid)); }, 0);
+  $('kpiActive').textContent = active.length;
+  $('kpiActiveSub').textContent = orders.length + ' total orders';
+  $('kpiSoon').textContent = soon.length;
+  $('kpiPending').textContent = fmt(pending);
+  $('kpiCollected').textContent = fmt(collected);
+  $('mbarText').innerHTML = '<b>' + active.length + ' Active</b> · Pending <b>' + fmt(pending) + '</b>';
+}
+
+/* ---------- Paper Order Ticket ---------- */
+function hasAllergen(o){ var a = String(o.allergens || '').trim(); return a && a.toLowerCase() !== 'none'; }
+function ln(label, val, sub){ return '<div class="ln"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + val + '</b></div>'; }
+function ticketHTML(o){
+  if (!o) return '<div class="ticket-wrap"><div class="ticket"><div class="t-head"><div class="t-shop">' + esc(bakeryName()) + '</div><div class="t-title">No Order Selected</div><div class="t-sub">Click any order or create a new one</div></div></div></div>';
+  var bal = balOf(o), stCls = ST_CLS[o.status] || 'st-inquiry';
+  var steps = Array.isArray(o.steps) && o.steps.length === 5 ? o.steps : [false,false,false,false,false];
+  var doneCount = steps.filter(Boolean).length;
+  var chkHTML = STEPS.map(function(lbl, i){
+    return '<label class="chk-row' + (steps[i] ? ' done' : '') + '"><input type="checkbox" data-step="' + i + '"' + (steps[i] ? ' checked' : '') + '><span>' + esc(lbl) + '</span></label>';
+  }).join('');
+  return '<div class="ticket-wrap"><div class="ticket">' +
+    '<div class="t-head">' +
+      '<div class="t-shop">' + esc(bakeryName()) + ' · #' + esc(o.num || 'ORD') + '</div>' +
+      '<div class="t-title">' + esc(o.client) + '</div>' +
+      '<div class="t-sub">' + esc(fmtDate(o.date)) + (o.time ? ' · ' + esc(fmtTime(o.time)) : '') + ' · ' + esc(o.fulfill || 'Pickup') + '</div>' +
+      '<div style="margin-top:6px"><button type="button" class="pill clickable ' + stCls + '" data-tact="cycle">' + esc(o.status) + '</button></div>' +
+    '</div>' +
+    '<div class="rule"></div>' +
+    '<div class="t-sec">Order Items &amp; Notes</div>' +
+    '<div class="t-item">' + esc(o.items) + '</div>' +
+    (o.loc ? '<div class="hint" style="color:var(--paper-mut);font-size:11.5px">' + esc(o.fulfill === 'Delivery' ? 'Deliver to: ' : 'Location: ') + esc(o.loc) + '</div>' : '') +
+    (o.contact ? '<div class="hint" style="color:var(--paper-mut);font-size:11.5px">Contact: ' + esc(o.contact) + '</div>' : '') +
+    (hasAllergen(o) ? '<div style="margin-top:6px"><span class="allergen-pill">⚠ Allergen: ' + esc(o.allergens) + '</span></div>' : '') +
+    '<div class="rule"></div>' +
+    '<div class="t-sec">Payment Tracker</div>' +
+    ln('Order Total', fmt(o.total)) +
+    ln('Paid / Deposit', fmt(o.paid)) +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span class="t-sec" style="margin:0">' + (bal > 0.005 ? 'Remaining Balance' : 'Paid in Full') + '</span><span class="t-big' + (bal > 0.005 ? ' due' : '') + '">' + fmt(bal) + '</span></div>' +
+    (bal > 0.005 ? '<div class="t-qpay"><button type="button" data-tact="dep50">Mark 50% Dep</button><button type="button" data-tact="paidfull">Mark Paid in Full</button></div>' : '') +
+    '<div class="rule"></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><span class="t-sec" style="margin:0">Kitchen Progress</span><span class="mono" style="font-size:11px;color:var(--paper-mut)">' + doneCount + '/5 done</span></div>' +
+    '<div class="chk-list">' + chkHTML + '</div>' +
+    '<div class="t-actions">' +
+      '<button type="button" class="btn primary" data-tact="edit">Edit Order</button>' +
+      '<button type="button" class="btn" data-tact="remind">Copy Reminder</button>' +
+      '<button type="button" class="btn" data-tact="print">Print Ticket</button>' +
+    '</div>' +
+  '</div></div>';
+}
+function renderTicket(){
+  var o = getOrd(selId) || orders[0] || null;
+  if (o) selId = o.id;
+  var html = ticketHTML(o);
+  $('receiptDesk').innerHTML = html;
+  $('drawerBody').innerHTML = html;
+}
+
+/* ---------- Tab 1: Order Board ---------- */
+function pills(el, list, active, cb){
+  el.innerHTML = list.map(function(c){ return '<button type="button" class="chip' + (c === active ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+  el.onclick = function(e){ var b = e.target.closest('.chip'); if (b) cb(b.dataset.c); };
+}
+function renderOrders(){
+  renderKPIs();
+  pills($('ordPills'), ['All'].concat(STATUSES), stFilter, function(c){ stFilter = c; renderOrders(); });
+  var q = $('ordSearch').value.trim().toLowerCase();
+  var list = sortOrders(orders).filter(function(o){
+    if (stFilter !== 'All' && o.status !== stFilter) return false;
+    if (!q) return true;
+    return (o.client + ' ' + o.items + ' ' + (o.contact || '') + ' ' + (o.num || '')).toLowerCase().indexOf(q) >= 0;
+  });
+  $('ordList').innerHTML = list.map(function(o){
+    var di = dueInfo(o), bal = balOf(o), stCls = ST_CLS[o.status] || 'st-inquiry';
+    var stepsDone = (o.steps || []).filter(Boolean).length;
+    return '<div class="card ocard' + (o.id === selId ? ' sel' : '') + '" data-id="' + esc(o.id) + '">' +
+      '<div class="otop"><div><h4>' + esc(o.client) + '</h4><div class="hint mono" style="font-size:11.5px">' + esc(fmtDate(o.date)) + (o.time ? ' · ' + esc(fmtTime(o.time)) : '') + ' · ' + esc(o.fulfill) + '</div></div>' +
+      '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="due-badge ' + di.cls + '">' + esc(di.txt) + '</span><button type="button" class="pill clickable ' + stCls + '" data-oa="cycle" title="Click to advance status">' + esc(o.status) + '</button></div></div>' +
+      '<div class="osub">' + esc(o.items) + '</div>' +
+      '<div class="ometa">' +
+        '<span>Kitchen: <b class="mono">' + stepsDone + '/5</b></span>' +
+        (hasAllergen(o) ? '<span class="allergen-pill">⚠ ' + esc(o.allergens) + '</span>' : '') +
+      '</div>' +
+      '<div class="ofoot">' +
+        '<div><span class="mono" style="font-weight:700">' + fmt(o.total) + '</span> · <span class="bal ' + (bal > 0.005 ? 'due' : 'paid') + '">' + (bal > 0.005 ? fmt(bal) + ' due' : 'Paid in Full') + '</span></div>' +
+        '<div class="oacts"><button type="button" class="btn sm" data-oa="edit">Edit</button><button type="button" class="btn sm danger" data-oa="del">Delete</button></div>' +
+      '</div></div>';
+  }).join('') || '<div class="empty">No orders match. Click <b>+ New Order</b> to log one.</div>';
+  renderTicket();
+}
+$('ordSearch').addEventListener('input', renderOrders);
+$('ordList').addEventListener('click', function(e){
+  var card = e.target.closest('.ocard'); if (!card) return;
+  var id = card.dataset.id, o = getOrd(id); if (!o) return;
+  var act = e.target.closest('[data-oa]');
+  if (act) {
+    var a = act.dataset.oa;
+    if (a === 'cycle') { advanceStatus(o); return; }
+    if (a === 'edit') { openOrdModal(o); return; }
+    if (a === 'del' && confirm('Delete order for "' + o.client + '"?')) {
+      orders = orders.filter(function(x){ return x.id !== id; });
+      if (selId === id) selId = orders[0] ? orders[0].id : null;
+      saveOrders(); refreshAll(); toast('Order deleted');
+    }
+    return;
+  }
+  selId = id; renderOrders();
+  if (window.innerWidth < 960) drawer(true);
+});
+
+function advanceStatus(o){
+  var nxt = STATUSES[(STATUSES.indexOf(o.status) + 1) % STATUSES.length];
+  o.status = nxt;
+  if (nxt === 'Completed') o.steps = [true,true,true,true,true];
+  saveOrders(); refreshAll(); toast(o.client + ' → ' + nxt);
+}
+
+/* ticket event delegation (desktop + mobile drawer) */
+function onTicketEvent(e){
+  var o = getOrd(selId); if (!o) return;
+  var stp = e.target.closest('[data-step]');
+  if (stp && e.type === 'change') {
+    if (!Array.isArray(o.steps) || o.steps.length !== 5) o.steps = [false,false,false,false,false];
+    o.steps[+stp.dataset.step] = stp.checked;
+    saveOrders(); renderOrders();
+    return;
+  }
+  if (e.type !== 'click') return;
+  var act = e.target.closest('[data-tact]'); if (!act) return;
+  var a = act.dataset.tact;
+  if (a === 'cycle') advanceStatus(o);
+  else if (a === 'dep50') {
+    o.paid = Math.round(num(o.total) * 50) / 100;
+    if (o.status === 'Inquiry') o.status = 'Deposit Paid';
+    saveOrders(); refreshAll(); toast('50% deposit recorded (' + fmt(o.paid) + ')');
+  } else if (a === 'paidfull') {
+    o.paid = num(o.total);
+    if (o.status === 'Inquiry') o.status = 'Deposit Paid';
+    saveOrders(); refreshAll(); toast('Marked Paid in Full!');
+  } else if (a === 'edit') openOrdModal(o);
+  else if (a === 'remind') copyReminder(o);
+  else if (a === 'print') printDoc('ticket', o);
+}
+['receiptDesk','drawerBody'].forEach(function(id){
+  $(id).addEventListener('click', onTicketEvent);
+  $(id).addEventListener('change', onTicketEvent);
+});
+
+function copyText(txt, ok){
+  function fb(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(ok); } catch(e){ toast('Copy failed'); } document.body.removeChild(ta); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast(ok); }, fb); else fb();
+}
+function copyReminder(o){
+  var bal = balOf(o);
+  var when = fmtDate(o.date) + (o.time ? ' at ' + fmtTime(o.time) : '');
+  var how = o.fulfill === 'Delivery' ? ('delivery to ' + (o.loc || 'your venue')) : ('pickup at ' + (o.loc || bakeryName()));
+  var balTxt = bal > 0.005
+    ? ('Just a friendly reminder that your remaining balance of ' + fmt(bal) + ' is due prior to ' + (o.fulfill === 'Delivery' ? 'delivery' : 'pickup') + '.')
+    : ('Your order is paid in full — nothing else is needed on your end!');
+  var txt = 'Hi ' + o.client + '! 🍰\n\nI am so excited to be baking for you! Here is a quick confirmation for your upcoming order from ' + bakeryName() + ':\n\n' +
+    '• Order: ' + o.items + '\n' +
+    '• Date & Time: ' + when + ' (' + how + ')\n' +
+    (hasAllergen(o) ? '• Dietary / Allergen Note: ' + o.allergens + '\n' : '') +
+    '\n' + balTxt + '\n\nPlease let me know if you have any questions. See you soon!\n\nWarmly,\n' + bakeryName();
+  copyText(txt, 'Client reminder copied'); bwTrack('ord_copy_reminder');
+}
+
+/* ---------- Add / Edit Order Modal + Suite Cake Quote Import ---------- */
+var editOrdId = null;
+function nextOrderNum(){
+  var mx = 100;
+  orders.forEach(function(o){ var m = String(o.num || '').match(/(\d+)$/); if (m && +m[1] > mx) mx = +m[1]; });
+  return 'BW-' + (mx + 1);
+}
+function setupImportBar(){
+  var cq = jGet('bw_cake_quotes', null);
+  if (Array.isArray(cq) && cq.length) {
+    $('importBar').hidden = false;
+    $('importSel').innerHTML = cq.map(function(q, i){ return '<option value="' + i + '">' + esc(q.name || 'Cake Quote') + ' (' + esc(q.date || 'TBD') + ')</option>'; }).join('');
+  } else {
+    $('importBar').hidden = true;
+  }
+}
+$('importBtn').addEventListener('click', function(){
+  var cq = jGet('bw_cake_quotes', []);
+  var q = cq[+$('importSel').value]; if (!q) return;
+  $('omClient').value = q.name || '';
+  if (q.date) $('omDate').value = q.date;
+  $('omFulfill').value = q.deliv === 'delivery' ? 'Delivery' : 'Pickup';
+  $('omLoc').value = q.deliv === 'delivery' ? 'Delivery Venue' : 'Studio Pickup';
+  var tSummary = (q.tiers || []).map(function(t){ return t.size + '" ' + t.shape + ' (' + (t.flavor || 'Vanilla') + ')'; }).join(' + ');
+  $('omItems').value = (q.name || 'Custom Cake') + (tSummary ? ' — ' + tSummary : '');
+  var maxSz = 8; (q.tiers || []).forEach(function(t){ if (t.size > maxSz) maxSz = t.size; });
+  $('omPack').value = (maxSz + 2) + '" Drum & Tall Cake Box';
+  toast('Imported details from Cake Quote Studio');
+});
+function openOrdModal(o, presetDate){
+  editOrdId = o ? o.id : null;
+  $('omTitle').textContent = o ? ('Edit Order #' + (o.num || '')) : 'New Bakery Order';
+  $('omErr').textContent = '';
+  $('omTotLbl').textContent = 'Total Price (' + SYM[curCode] + ')';
+  $('omPaidLbl').textContent = 'Deposit / Amount Paid (' + SYM[curCode] + ')';
+  $('omClient').value = o ? o.client : '';
+  $('omContact').value = o ? (o.contact || '') : '';
+  $('omDate').value = o ? o.date : (presetDate || relDate(3));
+  $('omTime').value = o ? (o.time || '11:00') : '11:00';
+  $('omFulfill').value = o ? (o.fulfill || 'Pickup') : 'Pickup';
+  $('omStatus').value = o ? (o.status || 'Inquiry') : 'Deposit Paid';
+  $('omLoc').value = o ? (o.loc || '') : 'Studio Pickup';
+  $('omItems').value = o ? (o.items || '') : '';
+  $('omPack').value = o ? (o.pack || '') : '';
+  $('omAllergens').value = o ? (o.allergens || '') : '';
+  $('omTotal').value = o ? num(o.total) : '';
+  $('omPaid').value = o ? num(o.paid) : 0;
+  $('omNotes').value = o ? (o.notes || '') : '';
+  if (!o) setupImportBar(); else $('importBar').hidden = true;
+  $('ordModal').classList.add('open');
+  $('omClient').focus();
+}
+$('newOrdBtn').addEventListener('click', function(){ openOrdModal(null); });
+$('calNewBtn').addEventListener('click', function(){ openOrdModal(null, calSel); });
+$('omClose').addEventListener('click', function(){ $('ordModal').classList.remove('open'); });
+$('omCancel').addEventListener('click', function(){ $('ordModal').classList.remove('open'); });
+$('omSave').addEventListener('click', function(){
+  var client = $('omClient').value.trim(), dt = $('omDate').value, items = $('omItems').value.trim();
+  if (!client) { $('omErr').textContent = 'Please enter the client name.'; return; }
+  if (!dt) { $('omErr').textContent = 'Please pick a due date.'; return; }
+  if (!items) { $('omErr').textContent = 'Please describe the order items.'; return; }
+  var d = {
+    client:client, contact:$('omContact').value.trim(), date:dt, time:$('omTime').value,
+    fulfill:$('omFulfill').value, status:$('omStatus').value, loc:$('omLoc').value.trim(),
+    items:items, pack:$('omPack').value.trim(), allergens:$('omAllergens').value.trim() || 'None',
+    total:Math.max(0, num($('omTotal').value)), paid:Math.max(0, num($('omPaid').value)),
+    notes:$('omNotes').value.trim()
+  };
+  if (editOrdId) {
+    var ex = getOrd(editOrdId);
+    if (ex) Object.assign(ex, d);
+    selId = editOrdId;
+  } else {
+    d.id = uid(); d.num = nextOrderNum(); d.steps = [false,false,false,false,false];
+    orders.unshift(d); selId = d.id;
+  }
+  saveOrders(); $('ordModal').classList.remove('open'); refreshAll();
+  toast(editOrdId ? 'Order updated' : 'Order added to board'); bwTrack('ord_save');
+});
+
+/* ---------- Tab 2: Baking Calendar ---------- */
+function renderCalendar(){
+  var first = new Date(calYear, calMonth, 1);
+  var startDow = first.getDay();
+  var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  var prevDays = new Date(calYear, calMonth, 0).getDate();
+  $('calTitle').textContent = first.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+  var dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var html = dows.map(function(d){ return '<div class="cal-dow">' + d + '</div>'; }).join('');
+  var todayStr = ymd(todayLocal());
+  var byDate = {};
+  orders.forEach(function(o){ if (!byDate[o.date]) byDate[o.date] = []; byDate[o.date].push(o); });
+
+  var totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+  for (var i = 0; i < totalCells; i++) {
+    var dObj, out = false;
+    if (i < startDow) { dObj = new Date(calYear, calMonth - 1, prevDays - startDow + 1 + i); out = true; }
+    else if (i >= startDow + daysInMonth) { dObj = new Date(calYear, calMonth + 1, i - startDow - daysInMonth + 1); out = true; }
+    else { dObj = new Date(calYear, calMonth, i - startDow + 1); }
+    var ds = ymd(dObj), evs = byDate[ds] || [];
+    var cls = 'cal-day' + (out ? ' out' : '') + (ds === todayStr ? ' today' : '') + (ds === calSel ? ' sel' : '');
+    html += '<div class="' + cls + '" data-day="' + ds + '"><span class="dn">' + dObj.getDate() + '</span>' +
+      evs.slice(0, 3).map(function(o){ return '<div class="cal-ev ' + (ST_CLS[o.status] || '') + '">' + esc(o.client) + '</div>'; }).join('') +
+      (evs.length > 3 ? '<div class="hint" style="font-size:10px">+' + (evs.length - 3) + ' more</div>' : '') +
+    '</div>';
+  }
+  $('calGrid').innerHTML = html;
+
+  // Day Agenda
+  var dayOrds = byDate[calSel] || [];
+  $('dayAgenda').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">' +
+      '<div><div class="eyebrow">Selected Date</div><h3 style="font-size:20px;margin-top:2px">' + esc(fmtDate(calSel)) + ' (' + dayOrds.length + ' order' + (dayOrds.length === 1 ? '' : 's') + ')</h3></div>' +
+      '<button type="button" class="btn sm primary" data-caladd="' + esc(calSel) + '">+ Add Order for This Date</button>' +
+    '</div>' +
+    (dayOrds.length ? dayOrds.map(function(o){
+      return '<div class="tl-row"><div><b>' + esc(o.client) + '</b> · <span class="mono">' + esc(fmtTime(o.time) || 'Time TBD') + '</span> (' + esc(o.fulfill) + ')<div class="hint">' + esc(o.items) + '</div></div>' +
+        '<div style="display:flex;gap:8px;align-items:center"><span class="pill ' + (ST_CLS[o.status] || '') + '">' + esc(o.status) + '</span><button type="button" class="btn sm" data-vieword="' + esc(o.id) + '">View Ticket</button></div></div>';
+    }).join('') : '<div class="hint">No orders scheduled for this date.</div>');
+
+  // Next 7 Days Timeline
+  var next7 = sortOrders(orders).filter(function(o){ var d = daysDiff(o.date); return o.status !== 'Completed' && d >= 0 && d <= 7; });
+  $('weekTimeline').innerHTML = next7.length ? next7.map(function(o){
+    var done = (o.steps || []).filter(Boolean).length, bal = balOf(o);
+    return '<div class="tl-row"><div><b>' + esc(fmtDate(o.date)) + ' ' + esc(fmtTime(o.time)) + '</b> — ' + esc(o.client) + '<div class="hint">' + esc(o.items) + '</div></div>' +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="mono" style="font-size:12.5px">' + done + '/5 steps</span><span class="mono" style="font-size:12.5px;color:' + (bal > 0.005 ? 'var(--warn)' : 'var(--good)') + '">' + (bal > 0.005 ? fmt(bal) + ' due' : 'Paid') + '</span><button type="button" class="btn sm" data-vieword="' + esc(o.id) + '">Open</button></div></div>';
+  }).join('') : '<div class="hint">No active orders due in the next 7 days.</div>';
+}
+$('calPrev').addEventListener('click', function(){ calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+$('calNext').addEventListener('click', function(){ calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+$('calToday').addEventListener('click', function(){ var t = todayLocal(); calYear = t.getFullYear(); calMonth = t.getMonth(); calSel = ymd(t); renderCalendar(); });
+$('calGrid').addEventListener('click', function(e){
+  var c = e.target.closest('.cal-day'); if (!c) return;
+  calSel = c.dataset.day; renderCalendar();
+});
+$('view-calendar').addEventListener('click', function(e){
+  var add = e.target.closest('[data-caladd]'); if (add) { openOrdModal(null, add.dataset.caladd); return; }
+  var vo = e.target.closest('[data-vieword]'); if (vo) { selId = vo.dataset.vieword; go('orders'); if (window.innerWidth < 960) drawer(true); }
+});
+
+/* ---------- Tab 3: Weekly Prep & Shopping List ---------- */
+var PREP_WINS = [{d:7,l:'Next 7 Days'},{d:14,l:'Next 14 Days'},{d:30,l:'Next 30 Days'},{d:9999,l:'All Active Orders'}];
+function prepOrders(){
+  return sortOrders(orders).filter(function(o){
+    if (o.status === 'Completed') return false;
+    if (prepDays >= 9999) return true;
+    var diff = daysDiff(o.date);
+    return diff >= -3 && diff <= prepDays;
+  });
+}
+function renderPrep(){
+  $('prepPills').innerHTML = PREP_WINS.map(function(w){ return '<button type="button" class="chip' + (w.d === prepDays ? ' on' : '') + '" data-pd="' + w.d + '">' + w.l + '</button>'; }).join('');
+  var list = prepOrders();
+  $('bakeQueueHead').textContent = 'Orders to Bake (' + list.length + ')';
+  $('bakeQueue').innerHTML = list.length ? list.map(function(o){
+    return '<div class="tl-row"><div><b>' + esc(fmtDate(o.date)) + '</b> · ' + esc(o.client) + '<div class="hint">' + esc(o.items) + '</div>' +
+      (hasAllergen(o) ? '<div style="margin-top:4px"><span class="allergen-pill">⚠ ' + esc(o.allergens) + '</span></div>' : '') +
+      '</div><span class="pill ' + (ST_CLS[o.status] || '') + '">' + esc(o.status) + '</span></div>';
+  }).join('') : '<div class="hint">No active orders in this timeframe.</div>';
+
+  var packs = list.filter(function(o){ return String(o.pack || '').trim(); });
+  $('packNeeded').innerHTML = packs.length ? packs.map(function(o){
+    return '<div class="tl-row"><div><b>' + esc(o.pack) + '</b><div class="hint">For ' + esc(o.client) + ' (' + esc(fmtDate(o.date)) + ')</div></div></div>';
+  }).join('') : '<div class="hint">Add packaging notes to orders to see box &amp; drum totals here.</div>';
+
+  $('shopList').innerHTML = shop.length ? shop.map(function(s, i){
+    return '<div class="srow' + (s.done ? ' done' : '') + '" data-si="' + i + '">' +
+      '<input type="checkbox"' + (s.done ? ' checked' : '') + ' aria-label="Check item">' +
+      '<span class="sn">' + esc(s.name) + '</span>' +
+      (s.qty ? '<span class="sq">' + esc(s.qty) + '</span>' : '') +
+      '<span class="tag">' + esc(s.cat) + '</span>' +
+      '<button type="button" class="rm" data-sdel="1" aria-label="Remove item">×</button></div>';
+  }).join('') : '<div class="empty">Shopping list is empty. Add ingredients, boxes or florals above.</div>';
+}
+$('prepPills').addEventListener('click', function(e){
+  var b = e.target.closest('[data-pd]'); if (!b) return;
+  prepDays = +b.dataset.pd; renderPrep();
+});
+$('shAddBtn').addEventListener('click', function(){
+  var name = $('shName').value.trim(); if (!name) { toast('Enter an item name'); return; }
+  shop.push({ id:uid(), name:name, qty:$('shQty').value.trim(), cat:$('shCat').value, done:false });
+  saveShop(); $('shName').value = ''; $('shQty').value = ''; renderPrep(); $('shName').focus();
+});
+$('shName').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('shAddBtn').click(); });
+$('shopList').addEventListener('change', function(e){
+  var row = e.target.closest('.srow'); if (!row) return;
+  shop[+row.dataset.si].done = e.target.checked; saveShop(); renderPrep();
+});
+$('shopList').addEventListener('click', function(e){
+  var del = e.target.closest('[data-sdel]'); if (!del) return;
+  shop.splice(+del.closest('.srow').dataset.si, 1); saveShop(); renderPrep();
+});
+$('clearShopBtn').addEventListener('click', function(){
+  shop = shop.filter(function(s){ return !s.done; }); saveShop(); renderPrep(); toast('Cleared checked items');
+});
+$('printPrepBtn').addEventListener('click', function(){ printDoc('prep'); });
+
+/* ---------- Tab 4: Revenue & Balances ---------- */
+function renderRevenue(){
+  var unpaid = sortOrders(orders).filter(function(o){ return o.status !== 'Completed' && balOf(o) > 0.005; });
+  $('unpaidList').innerHTML = unpaid.length ? unpaid.map(function(o){
+    var di = dueInfo(o), bal = balOf(o);
+    return '<div class="tl-row"><div><b>' + esc(o.client) + '</b> <span class="due-badge ' + di.cls + '" style="margin-left:6px">' + esc(di.txt) + '</span>' +
+      '<div class="hint">' + esc(fmtDate(o.date)) + ' · ' + esc(o.items) + '</div></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b class="mono" style="color:var(--warn)">' + fmt(bal) + ' due</b>' +
+      '<button type="button" class="btn sm" data-rem="' + esc(o.id) + '">Copy Payment Reminder</button></div></div>';
+  }).join('') : '<div class="hint" style="color:var(--good)">All active orders are paid in full!</div>';
+
+  // Monthly breakdown
+  var months = {};
+  orders.forEach(function(o){
+    var d = parseYmd(o.date);
+    var key = d ? (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')) : '0000-00';
+    var lbl = d ? d.toLocaleDateString('en-US', { month:'long', year:'numeric' }) : 'Unscheduled';
+    if (!months[key]) months[key] = { lbl:lbl, cnt:0, val:0, paid:0, pend:0 };
+    months[key].cnt++; months[key].val += num(o.total); months[key].paid += num(o.paid); months[key].pend += balOf(o);
+  });
+  var mKeys = Object.keys(months).sort().reverse();
+  $('monthBody').innerHTML = mKeys.map(function(k){
+    var m = months[k];
+    return '<tr><td><b>' + esc(m.lbl) + '</b></td><td class="n">' + m.cnt + '</td><td class="n">' + fmt(m.val) + '</td><td class="n" style="color:var(--good)">' + fmt(m.paid) + '</td><td class="n" style="color:' + (m.pend > 0 ? 'var(--warn)' : 'var(--mut)') + '">' + fmt(m.pend) + '</td></tr>';
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--mut)">No orders yet</td></tr>';
+
+  // Clients
+  var clients = {};
+  orders.forEach(function(o){
+    var c = (o.client || 'Unknown').trim();
+    if (!clients[c]) clients[c] = { name:c, cnt:0, spend:0, due:0 };
+    clients[c].cnt++; clients[c].spend += num(o.total); clients[c].due += balOf(o);
+  });
+  var cList = Object.keys(clients).map(function(k){ return clients[k]; }).sort(function(a, b){ return b.spend - a.spend; });
+  $('clientBody').innerHTML = cList.map(function(c){
+    return '<tr><td><b>' + esc(c.name) + '</b></td><td class="n">' + c.cnt + '</td><td class="n">' + fmt(c.spend) + '</td><td class="n" style="color:' + (c.due > 0 ? 'var(--warn)' : 'var(--good)') + '">' + (c.due > 0 ? fmt(c.due) : 'Paid') + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--mut)">No clients yet</td></tr>';
+}
+$('unpaidList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-rem]'); if (!b) return;
+  var o = getOrd(b.dataset.rem); if (o) copyReminder(o);
+});
+
+/* ---------- Print (Order Ticket OR Prep & Shopping List) ---------- */
+var printMode = 'ticket', printOrd = null;
+function buildPrint(){
+  if (printMode === 'prep') {
+    var list = prepOrders();
+    var bRows = list.map(function(o){ return '<tr><td>' + esc(fmtDate(o.date)) + ' ' + esc(fmtTime(o.time)) + '</td><td><b>' + esc(o.client) + '</b></td><td>' + esc(o.items) + (hasAllergen(o) ? ' <b>[⚠ ' + esc(o.allergens) + ']</b>' : '') + '</td><td>' + esc(o.pack || '—') + '</td></tr>'; }).join('') || '<tr><td colspan="4">No orders</td></tr>';
+    var sRows = shop.map(function(s){ return '<tr><td>' + (s.done ? '☑' : '☐') + ' ' + esc(s.name) + '</td><td>' + esc(s.qty || '—') + '</td><td>' + esc(s.cat) + '</td></tr>'; }).join('') || '<tr><td colspan="3">None</td></tr>';
+    $('printSheet').innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:8px"><div><div style="font:600 11px var(--fb);letter-spacing:.18em;text-transform:uppercase">BakeWise · Weekly Prep &amp; Shopping List</div><h1>' + esc(bakeryName()) + '</h1></div><div style="text-align:right">Printed ' + new Date().toLocaleDateString() + '</div></div>' +
+      '<h2>Bake Queue &amp; Packaging (' + list.length + ' orders)</h2><table><thead><tr><th>Due</th><th>Client</th><th>Items &amp; Allergens</th><th>Packaging</th></tr></thead><tbody>' + bRows + '</tbody></table>' +
+      '<h2>Shopping Checklist</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Category</th></tr></thead><tbody>' + sRows + '</tbody></table>';
+    return;
+  }
+  var o = printOrd || getOrd(selId) || orders[0]; if (!o) return;
+  var bal = balOf(o), steps = o.steps || [false,false,false,false,false];
+  $('printSheet').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:8px"><div><div style="font:600 11px var(--fb);letter-spacing:.18em;text-transform:uppercase">Bakery Order Slip · #' + esc(o.num || '') + '</div><h1>' + esc(o.client) + '</h1></div><div style="text-align:right"><b>' + esc(bakeryName()) + '</b><br>Status: ' + esc(o.status) + '</div></div>' +
+    '<p><b>Due:</b> ' + esc(fmtDate(o.date)) + ' ' + esc(fmtTime(o.time)) + ' · <b>Fulfillment:</b> ' + esc(o.fulfill) + (o.loc ? ' (' + esc(o.loc) + ')' : '') + (o.contact ? ' · <b>Contact:</b> ' + esc(o.contact) : '') + '</p>' +
+    (hasAllergen(o) ? '<p style="border:2px solid #000;padding:6px 10px"><b>⚠ ALLERGEN / DIETARY ALERT:</b> ' + esc(o.allergens) + '</p>' : '') +
+    '<h2>Order Details</h2><p>' + esc(o.items) + '</p>' +
+    (o.pack ? '<p><b>Packaging:</b> ' + esc(o.pack) + '</p>' : '') +
+    (o.notes ? '<p><b>Notes:</b> ' + esc(o.notes) + '</p>' : '') +
+    '<h2>Payment Summary</h2><table><tbody><tr><td>Order Total</td><td class="n">' + fmt(o.total) + '</td></tr><tr><td>Paid / Deposit</td><td class="n">' + fmt(o.paid) + '</td></tr><tr><td><b>Remaining Balance</b></td><td class="n big">' + fmt(bal) + '</td></tr></tbody></table>' +
+    '<h2>Kitchen Checklist</h2><p>' + STEPS.map(function(s, i){ return (steps[i] ? '☑ ' : '☐ ') + s; }).join(' &nbsp;·&nbsp; ') + '</p>';
+}
+function printDoc(m, o){ printMode = m; printOrd = o || null; buildPrint(); bwTrack('ord_print_' + m); setTimeout(function(){ window.print(); }, 60); }
+window.addEventListener('beforeprint', buildPrint);
+
+/* mobile drawer */
+function drawer(o){ $('drawer').classList.toggle('open', o); $('mbarBtn').textContent = o ? 'Ticket ▼' : 'Ticket ▲'; }
+$('mbarBtn').addEventListener('click', function(){ drawer(!$('drawer').classList.contains('open')); });
+$('drawerScrim').addEventListener('click', function(){ drawer(false); });
+$('drawerClose').addEventListener('click', function(){ drawer(false); });
+
+/* ---------- navigation & refresh ---------- */
+function refreshAll(){
+  renderOrders();
+  if (view === 'calendar') renderCalendar();
+  if (view === 'prep') renderPrep();
+  if (view === 'revenue') renderRevenue();
+}
+function go(v){
+  view = v; document.body.dataset.view = v;
+  document.querySelectorAll('.view').forEach(function(s){ s.classList.toggle('active', s.id === 'view-' + v); });
+  document.querySelectorAll('.navb').forEach(function(b){ b.classList.toggle('on', b.dataset.view === v); });
+  if (v === 'orders') renderOrders();
+  if (v === 'calendar') renderCalendar();
+  if (v === 'prep') renderPrep();
+  if (v === 'revenue') renderRevenue();
+  drawer(false); window.scrollTo(0, 0); bwTrack('ord_view_' + v);
+}
+document.querySelectorAll('.navb').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.view); }); });
+
+/* ---------- theme / accent / currency ---------- */
+function hexRgba(h, a){ var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function setAccent(hex, save){
+  var s = document.documentElement.style;
+  s.setProperty('--accent', hex); s.setProperty('--accent-soft', hexRgba(hex, 0.10)); s.setProperty('--accent-border', hexRgba(hex, 0.28));
+  var n = parseInt(hex.slice(1), 16), mx = function(v){ return Math.round(v + (255 - v) * 0.38); };
+  s.setProperty('--accent-lift', 'rgb(' + mx(n >> 16) + ',' + mx((n >> 8) & 255) + ',' + mx(n & 255) + ')');
+  if (save) lsSet(K.accent, hex);
+  document.querySelectorAll('.sw').forEach(function(b){ b.classList.toggle('on', b.dataset.hex.toLowerCase() === hex.toLowerCase()); });
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', hex);
+}
+function setTheme(t, save){
+  document.documentElement.setAttribute('data-theme', t); if (save) lsSet(K.theme, t);
+  var ic = t === 'dark' ? '#i-sun' : '#i-moon';
+  document.querySelectorAll('#themeBtn use,#themeBtnM use').forEach(function(u){ u.setAttribute('href', ic); });
+}
+function setCur(c){ curCode = c; lsSet(K.cur, c); $('curSel').value = c; $('curBtnM').textContent = SYM[c]; refreshAll(); }
+function toggleTheme(){ setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); }
+$('themeBtn').addEventListener('click', toggleTheme); $('themeBtnM').addEventListener('click', toggleTheme);
+$('curSel').addEventListener('change', function(){ setCur($('curSel').value); });
+$('curBtnM').addEventListener('click', function(){ setCur(CURS[(CURS.indexOf(curCode) + 1) % CURS.length]); });
+
+/* ---------- settings + backup (BWORD1:) ---------- */
+$('swatches').innerHTML = ACCENTS.map(function(a){ return '<button type="button" class="sw" title="' + a[0] + '" aria-label="' + a[0] + '" data-hex="' + a[1] + '" style="background:' + a[1] + '"></button>'; }).join('') + '<input type="color" class="sw-custom" id="accCustom" value="#3E6B4E" aria-label="Custom accent color">';
+$('swatches').addEventListener('click', function(e){ var b = e.target.closest('.sw'); if (b) setAccent(b.dataset.hex, true); });
+$('accCustom').addEventListener('input', function(){ setAccent($('accCustom').value, true); });
+function openSet(){
+  $('setBakery').value = lsGet(K.bakery, '') || '';
+  $('setBakery').placeholder = lsGet('bw_cost_bakery_name', '') || lsGet('bw_cake_bakery_name', '') || lsGet(K.user, '') || 'Your bakery';
+  $('setLic').textContent = 'Licensed to ' + (lsGet(K.user, '') || 'this device') + ' · key ' + (lsGet(K.code, '') || '—');
+  $('bkCode').value = ''; $('setModal').classList.add('open');
+}
+$('setBtn').addEventListener('click', openSet); $('setBtnM').addEventListener('click', openSet);
+$('setClose').addEventListener('click', function(){ $('setModal').classList.remove('open'); });
+$('setBakery').addEventListener('input', function(){ lsSet(K.bakery, $('setBakery').value.trim()); renderTicket(); });
+function exportCode(){
+  var data = { v:1, orders:orders, shop:shop, currency:curCode, theme:document.documentElement.getAttribute('data-theme'), accent:lsGet(K.accent, ''), bakery:lsGet(K.bakery, ''), license:{ key:lsGet(K.key, ''), code:lsGet(K.code, ''), user:lsGet(K.user, '') } };
+  return 'BWORD1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+$('bkExport').addEventListener('click', function(){ $('bkCode').value = exportCode(); toast('Backup code generated'); bwTrack('ord_backup_export'); });
+$('bkCopy').addEventListener('click', function(){ if (!$('bkCode').value) $('bkCode').value = exportCode(); copyText($('bkCode').value, 'Backup code copied'); });
+$('bkImport').addEventListener('click', function(){
+  var t = $('bkCode').value.trim();
+  if (t.indexOf('BWORD1:') !== 0) { toast('Paste a code that starts with BWORD1:'); return; }
+  try {
+    var d = JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));
+    if (!Array.isArray(d.orders)) throw new Error('bad');
+    if (!confirm('Replace your current orders and shopping list with this backup?')) return;
+    jSet(K.orders, d.orders);
+    if (Array.isArray(d.shop)) jSet(K.shop, d.shop);
+    if (d.currency && SYM[d.currency]) lsSet(K.cur, d.currency);
+    if (d.theme) lsSet(K.theme, d.theme);
+    if (d.accent) lsSet(K.accent, d.accent);
+    lsSet(K.bakery, d.bakery || '');
+    if (d.license && d.license.key) { lsSet(K.key, d.license.key); lsSet(K.code, d.license.code || d.license.key); lsSet(K.user, d.license.user || ''); }
+    toast('Backup restored'); bwTrack('ord_backup_import'); setTimeout(function(){ location.reload(); }, 700);
+  } catch(e){ toast('That backup code could not be read'); }
+});
+$('deact').addEventListener('click', function(){ if (!confirm('Deactivate BakeWise Order Planner on this device? Your orders stay saved.')) return; lsDel(K.key); lsDel(K.code); lsDel(K.user); location.reload(); });
+
+/* ---------- activation ---------- */
+var KEYS = ['5382bwo6m9r','4821bwp9m3k','emirmaster'];
+var MASTER = ['4821BWP9M3K','EMIRMASTER'];
+function validKey(k){ return KEYS.indexOf(String(k || '').trim().toLowerCase()) >= 0; }
+function hubOK(){ return MASTER.indexOf(lsGet('bw_pro_activation_key', '').trim().toUpperCase()) >= 0 || MASTER.indexOf(lsGet(K.key, '').trim().toUpperCase()) >= 0; }
+function applyHub(){ var ok = hubOK(); $('hubBackBtn').hidden = !ok; $('hubBackBtnM').hidden = !ok; }
+function applyLicense(){ $('licPill').textContent = 'Licensed · ' + (lsGet(K.user, '') || 'BakeWise'); applyHub(); }
+function canonKey(k){ k = String(k).trim(); for (var i = 0; i < MASTER.length; i++) if (MASTER[i].toLowerCase() === k.toLowerCase()) return MASTER[i]; return k.toUpperCase(); }
+$('gNext').addEventListener('click', function(){
+  var k = $('gKey').value;
+  if (!validKey(k)) { $('gErr').textContent = 'That key was not recognised. Please check it and try again.'; return; }
+  var ck = canonKey(k); lsSet(K.key, ck); lsSet(K.code, ck); $('gErr').textContent = '';
+  $('gStep1').hidden = true; $('gStep2').hidden = false;
+  var prev = lsGet('bw_cost_bakery_name', '') || lsGet('bw_cake_bakery_name', '');
+  if (prev && !$('gName').value) $('gName').value = prev;
+  $('gName').focus(); bwTrack('ord_activation_key_ok');
+});
+$('gKey').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('gNext').click(); });
+$('gName').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('gDone').click(); });
+$('gDone').addEventListener('click', function(){
+  var n = $('gName').value.trim(); if (!n) { $('gErr2').textContent = 'Please add your name or bakery name.'; return; }
+  lsSet(K.user, n); if (!lsGet(K.bakery, '')) lsSet(K.bakery, n);
+  $('gate').classList.remove('open'); applyLicense(); renderTicket(); toast('Welcome, ' + n + '!'); bwTrack('ord_activation_complete');
+});
+function gateInit(){
+  var k = lsGet(K.key, '');
+  if (validKey(k) && lsGet(K.user, '')) { $('gate').classList.remove('open'); return; }
+  $('gate').classList.add('open');
+  if (validKey(k)) { $('gStep1').hidden = true; $('gStep2').hidden = false; }
+}
+
+/* ---------- PWA icon (Pistachio Sage calendar-check) ---------- */
+function makeIcon(){
+  try {
+    var c = document.createElement('canvas'); c.width = c.height = 180; var x = c.getContext('2d');
+    x.fillStyle = '#3E6B4E'; x.fillRect(0, 0, 180, 180);
+    x.fillStyle = 'rgba(255,248,235,.14)'; x.beginPath(); x.arc(150, 30, 70, 0, 7); x.fill();
+    x.strokeStyle = '#FFF4E3'; x.lineWidth = 8; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.strokeRect(36, 46, 108, 98);
+    x.beginPath(); x.moveTo(64, 30); x.lineTo(64, 58); x.moveTo(116, 30); x.lineTo(116, 58); x.moveTo(36, 78); x.lineTo(144, 78); x.stroke();
+    x.beginPath(); x.moveTo(68, 112); x.lineTo(84, 128); x.lineTo(116, 96); x.stroke();
+    var l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.sizes = '180x180'; l.href = c.toDataURL('image/png'); document.head.appendChild(l);
+    var f = document.createElement('link'); f.rel = 'icon'; f.type = 'image/png'; f.href = l.href; document.head.appendChild(f);
+  } catch(e){}
+}
+
+/* ---------- boot ---------- */
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { ['ordModal','setModal'].forEach(function(id){ $(id).classList.remove('open'); }); drawer(false); } });
+['ordModal','setModal'].forEach(function(id){ $(id).addEventListener('click', function(e){ if (e.target === $(id)) $(id).classList.remove('open'); }); });
+(function(){
+  var t = lsGet(K.theme, 'light'); setTheme(t === 'dark' ? 'dark' : 'light', false);
+  var a = lsGet(K.accent, ''); setAccent(/^#[0-9a-f]{6}$/i.test(a) ? a : '#3E6B4E', false); if (/^#[0-9a-f]{6}$/i.test(a)) $('accCustom').value = a;
+  var c = lsGet(K.cur, 'USD'); curCode = SYM[c] ? c : 'USD'; $('curSel').value = curCode; $('curBtnM').textContent = SYM[curCode];
+  makeIcon(); renderOrders(); renderCalendar(); renderPrep(); renderRevenue(); applyLicense(); gateInit();
+  bwTrack('ord_app_open');
+})();
+})();
+</script>
+</body>
+</html>

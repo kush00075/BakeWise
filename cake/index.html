@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BakeWise — Cake Size, Servings &amp; Client Quote Studio</title>
+<meta name="description" content="Build tiered cakes, calculate exact servings, batter, frosting, dowels and send polished client quotes. A custom cake studio for home bakeries.">
+<meta name="theme-color" content="#9B3B5A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BakeWise Cake">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-97M28F1LK6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-97M28F1LK6');
+function bwTrack(ev, p){ try { gtag('event', ev, p || {}); } catch (e) {} }
+</script>
+<style>
+:root{
+  --bg:#FAF7F2; --side:#F2EBE0; --card:#FFFFFF; --sec:#F2EBE0; --bd:#E6DDD0;
+  --ink:#231A15; --mut:#78685C;
+  --accent:#9B3B5A; --accent-on:#FFFFFF; --accent-soft:rgba(155,59,90,.10); --accent-border:rgba(155,59,90,.28);
+  --good:#3E6B4E; --warn:#C47B1B; --bad:#B9382C;
+  --shadow:0 4px 20px rgba(35,26,21,.05);
+  --paper:#FFFCF4; --paper-ink:#2B211B; --paper-mut:#8A7766; --paper-rule:#CDBFAE;
+  --fd:'Fraunces',Georgia,serif; --fb:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
+  --tabh:56px; --mbarh:54px;
+}
+[data-theme="dark"]{
+  --bg:#181310; --side:#201915; --card:#271F1B; --sec:#332924; --bd:#43362F;
+  --ink:#F6EFE6; --mut:#B5A598; --accent:#9B3B5A; --accent-on:#FFFFFF; --shadow:0 4px 20px rgba(0,0,0,.35);
+  --accent-hi:var(--accent-lift,#DF7D9C); --good:#6EC28B; --warn:#EAA949; --bad:#F2796E;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;min-width:0;max-width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--fm);font-variant-numeric:tabular-nums}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- shell ---------- */
+.app{display:block}
+.rail{display:none}
+.mtop{position:sticky;top:0;z-index:800;display:flex;align-items:center;gap:8px;min-height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:var(--side);border-bottom:1px solid var(--bd);flex-wrap:nowrap;overflow:hidden}
+.mtop .brand-m{display:flex;align-items:center;gap:8px;font:800 19px var(--fd);flex:1 1 auto;min-width:0;white-space:nowrap}
+.mtop .actions{display:flex;align-items:center;gap:6px;flex:none}
+.bm{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.bm svg{width:21px;height:21px}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;padding:0}
+.pill-btn{height:34px;border-radius:999px;border:1px solid var(--bd);background:var(--card);padding:0 11px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--ink)}
+.main{padding:16px 14px calc(var(--tabh) + var(--mbarh) + 28px + env(safe-area-inset-bottom));min-width:0}
+body:not([data-view="builder"]) .main{padding-bottom:calc(var(--tabh) + 28px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:900;display:grid;grid-template-columns:repeat(4,1fr);background:var(--side);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .navb{position:relative;min-height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--mut)}
+.tabbar .navb.on{color:var(--accent-hi,var(--accent))}
+.tabbar .navb.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--accent)}
+.mbar{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));z-index:880;height:var(--mbarh);display:none;align-items:center;gap:8px;padding:0 12px;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -6px 18px rgba(35,26,21,.08)}
+body[data-view="builder"] .mbar{display:flex}
+.mbar .txt{flex:1;min-width:0;font:500 12.5px var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .txt b{font-weight:600}
+
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.page-h h2{font-size:28px;line-height:1.1}
+.page-h p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.eyebrow{font:600 11px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-hi,var(--accent))}
+
+/* ---------- cards & controls ---------- */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--shadow)}
+details.card{margin-bottom:14px;overflow:hidden}
+details.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 18px;min-height:56px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary .num{font:800 13px var(--fd);width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-hi,var(--accent));display:grid;place-items:center;border:1px solid var(--accent-border);flex:none}
+details.card>summary h3{font-size:18px;flex:1;min-width:0}
+details.card>summary .sub{font:600 13px var(--fm);color:var(--mut);white-space:nowrap}
+details.card>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:.2s;margin:0 4px 4px 4px}
+details.card[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.sec-body{padding:16px 18px 18px;border-top:1px dashed var(--bd)}
+.top-strip{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:12px;align-items:end;padding:16px 18px;margin-bottom:14px}
+.top-strip .row2{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px dashed var(--bd)}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>span,.lbl{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+.fld input,.fld select{width:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--bd);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--accent-border);background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-style:dashed;border-color:var(--accent-border);color:var(--accent-hi,var(--accent))}
+.hint{font-size:12.5px;color:var(--mut)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
+
+/* segmented toggle */
+.seg{display:inline-flex;background:var(--sec);border:1px solid var(--bd);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--accent-hi,var(--accent));box-shadow:0 2px 6px rgba(35,26,21,.08)}
+
+/* tier builder rows */
+.trow{padding:12px;border:1px solid var(--bd);border-radius:13px;background:var(--sec);margin-bottom:10px;display:flex;flex-direction:column;gap:9px}
+.trow-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tbadge{font:700 11.5px var(--fm);padding:4px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent-hi,var(--accent));border:1px solid var(--accent-border);flex:none}
+.trow select[data-f="shape"]{flex:0 0 92px}
+.trow select[data-f="size"]{flex:0 0 66px}
+.trow select[data-f="height"]{flex:1 1 135px}
+.trow .tstat{margin-left:auto;font:600 13px var(--fm);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.trow .tstat b{color:var(--accent-hi,var(--accent))}
+.trow-bot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trow-bot.flat{grid-template-columns:1fr 1fr 110px}
+.rm{flex:0 0 34px;height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--card);font-size:20px;line-height:1;color:var(--mut);padding:0}
+.rm:hover{color:var(--bad);border-color:var(--bad)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:0 13px;min-height:35px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.chip.on,.chip:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hi,var(--accent))}
+
+/* complexity cards */
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.ccard{text-align:left;padding:12px 14px;border-radius:13px;border:1.5px solid var(--bd);background:var(--card);display:flex;flex-direction:column;gap:3px;transition:.15s}
+.ccard:hover{border-color:var(--accent-border);background:var(--accent-soft)}
+.ccard.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+.ccard .ct{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.ccard .cm{font:700 12.5px var(--fm);color:var(--accent-hi,var(--accent))}
+.ccard .cd{font-size:12px;color:var(--mut);line-height:1.35}
+
+/* add-on rows */
+.arow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 11px;border:1px solid var(--bd);border-radius:11px;background:var(--sec);margin-bottom:7px}
+.arow label.ck{display:flex;align-items:center;gap:8px;flex:1 1 170px;font-weight:600;font-size:13.5px;cursor:pointer}
+.arow input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);padding:0;margin:0;flex:none}
+.arow input[data-af="name"]{flex:1 1 150px}
+.arow input[data-af="qty"]{width:64px;text-align:center}
+.arow input[data-af="price"]{width:86px}
+.arow .atag{font:500 11.5px var(--fm);color:var(--mut)}
+.arow .ac{font:600 13.5px var(--fm);min-width:64px;text-align:right}
+.empty{padding:14px;text-align:center;color:var(--mut);font-size:14px;border:1px dashed var(--bd);border-radius:12px;margin-bottom:8px}
+
+/* ---------- split workspace + paper proposal ticket ---------- */
+.split{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.receipt-col{display:none}
+.ticket-wrap{filter:drop-shadow(0 6px 14px rgba(35,26,21,.14));margin-bottom:12px}
+.ticket{position:relative;background:var(--paper);color:var(--paper-ink);padding:13px 16px 16px;--good:#3E6B4E;--warn:#B06A10;--bad:#B9382C;border-radius:5px 5px 0 0;background-image:repeating-linear-gradient(0deg,rgba(150,120,80,.035) 0 1px,transparent 1px 3px)}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:radial-gradient(circle at 6px 0,var(--paper) 5.5px,transparent 6px) repeat-x;background-size:12px 7px}
+.t-head{text-align:center}
+.t-shop{font:600 10.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-mut)}
+.t-title{font:700 19px/1.2 var(--fd);margin:4px 0 2px;overflow-wrap:anywhere}
+.t-sub{font:400 11.5px var(--fm);color:var(--paper-mut)}
+.cake-svg-box{display:flex;justify-content:center;align-items:center;margin:8px 0 4px;padding:6px 4px 2px;background:rgba(155,59,90,.035);border:1px dashed var(--paper-rule);border-radius:8px}
+.cake-svg-box svg{display:block;max-width:100%;height:auto}
+.rule{border-top:1.5px dashed var(--paper-rule);margin:7px 0}
+.ln{display:flex;justify-content:space-between;gap:10px;font:400 12.5px var(--fm);padding:2px 0;font-variant-numeric:tabular-nums}
+.ln small{display:block;color:var(--paper-mut);font-size:11px}
+.ln b{font-weight:600;white-space:nowrap}
+.ln.tot{font-size:14px;font-weight:600}
+.ln.tot b{font-weight:700}
+.t-sec{font:700 10px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-mut);margin-bottom:2px}
+.t-big{font:800 30px/1.05 var(--fd);color:var(--accent);margin:2px 0}
+.t-pay{background:rgba(155,59,90,.06);border:1px dashed var(--accent-border);border-radius:9px;padding:6px 9px;margin-top:6px}
+.t-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.t-actions .btn{width:100%;min-height:38px;padding:0 8px}
+.t-actions .btn.primary{grid-column:1 / -1}
+.t-actions .btn:not(.primary){background:#fff;color:#2B211B;border-color:var(--paper-rule)}
+.pill{display:inline-flex;white-space:nowrap;align-items:center;gap:5px;border-radius:999px;padding:3px 11px;font-weight:700;font-size:12px;border:1px solid currentColor}
+.pill.draft{color:var(--mut);background:var(--sec)}
+.pill.sent{color:var(--warn);background:rgba(196,123,27,.12)}
+.pill.booked{color:var(--good);background:rgba(62,107,78,.12)}
+.pill.completed{color:var(--accent-hi,var(--accent));background:var(--accent-soft)}
+.pill.clickable{cursor:pointer}
+.pill.clickable:hover{filter:brightness(.95)}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:950;pointer-events:none}
+.drawer .scrim{position:absolute;inset:0;background:rgba(24,19,16,.5);opacity:0;transition:.3s}
+.drawer .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.drawer.open{pointer-events:auto}
+.drawer.open .scrim{opacity:1}
+.drawer.open .sheet{transform:none}
+.drawer .grab{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}
+
+/* ---------- prep / quotes / charts ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input[type=search]{flex:1 1 220px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:15px 17px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.kpi .v{font:800 26px/1.15 var(--fd);margin-top:4px}
+.kpi .l{font-size:12px;color:var(--mut);font-weight:600}
+.kpi .s{font-size:12px;color:var(--mut);margin-top:3px;font-family:var(--fm)}
+.rgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));margin-bottom:24px}
+.rcard{padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.rcard h4{margin:0;font:700 18px/1.2 var(--fd)}
+.rcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}
+.stats div{font-size:12px;color:var(--mut)}
+.stats b{display:block;font:600 15px var(--fm);color:var(--ink)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+td:first-child{white-space:normal;min-width:130px}
+th{font:700 11px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--sec)}
+td.n,th.n{text-align:right}
+td.n{font-family:var(--fm);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.sug-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.sug-card{padding:14px 15px;border:1px solid var(--bd);border-radius:14px;background:var(--sec);display:flex;flex-direction:column;gap:6px}
+.sug-card h4{font:700 16px var(--fd);margin:0}
+.sug-card .serv-meta{font:600 13px var(--fm);color:var(--accent-hi,var(--accent))}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(24,19,16,.55);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.mbox{width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mbox h3{font-size:24px;margin-bottom:4px}
+.mbox .lead{color:var(--mut);margin:0 0 16px;font-size:14px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--bd);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sw-custom{width:44px;height:38px;padding:2px;border-radius:10px}
+.sect{border-top:1px dashed var(--bd);margin-top:18px;padding-top:16px}
+.sect h4{margin:0 0 8px;font:700 15px var(--fb)}
+textarea.code{width:100%;min-height:84px;font:12px var(--fm);resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--mbarh) + 24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:1200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#printSheet{display:none}
+
+/* ---------- mobile ---------- */
+@media (max-width: 960px){
+  input,select,textarea{font-size:16px!important}
+  .top-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .top-strip .fld.wide{grid-column:1 / -1}
+  .top-strip .btn{grid-column:1 / -1}
+  .grid2,.grid3,.grid4,.cgrid,.sug-grid{grid-template-columns:minmax(0,1fr)}
+  .kpis,.kpis.four{grid-template-columns:minmax(0,1fr)}
+  .trow-bot,.trow-bot.flat{grid-template-columns:minmax(0,1fr)}
+  .page-h h2{font-size:24px}
+  .btn{min-height:46px}
+  .btn.sm{min-height:40px}
+  .chip{min-height:40px}
+  .mbox{padding:20px}
+  .modal{align-items:flex-end;padding:0}
+  .mbox{border-radius:20px 20px 0 0;max-height:92vh}
+  .receipt-col{display:none!important}
+}
+/* ---------- desktop ---------- */
+@media (min-width: 960px){
+  .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+  .mtop,.tabbar,.mbar{display:none!important}
+  .rail{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--bd);padding:22px 14px 16px}
+  .main{padding:28px 32px}
+  body:not([data-view="builder"]) .main{padding-bottom:28px}
+  .toast{bottom:28px}
+  .receipt-col{display:block}
+  .modal{align-items:center;padding:16px}
+}
+@media (min-width: 1100px){
+  .split{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+  .receipt-col{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;padding:0 2px 10px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+}
+.rail .brand{display:flex;align-items:center;gap:11px;padding:0 6px 18px}
+.rail .brand .bm{width:42px;height:42px;border-radius:13px}
+.rail .brand .bm svg{width:26px;height:26px}
+.rail .brand b{display:block;font:800 21px/1.1 var(--fd)}
+.rail .brand small{display:block;font:600 9.5px var(--fb);letter-spacing:.2em;color:var(--mut);margin-top:2px}
+.hubbtn{margin:0 0 14px;justify-content:flex-start}
+.rail nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.rail .navb{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:0 14px;min-height:46px;border-radius:12px;font-weight:600;color:var(--mut);position:relative}
+.rail .navb:hover{background:rgba(120,90,60,.08);color:var(--ink)}
+.rail .navb.on{background:var(--card);color:var(--accent-hi,var(--accent));box-shadow:var(--shadow);border:1px solid var(--bd)}
+.rail .navb.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.rail .foot{border-top:1px dashed var(--bd);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.lic{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-hi,var(--accent));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot .row{display:flex;gap:8px}
+.foot select{flex:1;padding:7px 8px;font-size:13px;font-weight:600}
+
+/* ---------- print ---------- */
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .rail,.mtop,.tabbar,.mbar,.drawer,.modal,.toast,.app{display:none!important}
+  #printSheet{display:block!important;font:13px/1.45 var(--fb);color:#000;padding:0}
+  #printSheet h1{font:800 24px var(--fd);margin:0}
+  #printSheet h2{font:700 15px var(--fd);margin:16px 0 6px;border-bottom:1.5px solid #000;padding-bottom:3px}
+  #printSheet table{font-size:12.5px}
+  #printSheet th{background:#eee;color:#000}
+  #printSheet th,#printSheet td{padding:5px 8px;border-bottom:1px solid #bbb}
+  #printSheet .big{font:800 20px var(--fd)}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body data-view="builder">
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- 2-tier celebration cake brand mark -->
+  <symbol id="i-brand" viewBox="0 0 24 24">
+    <path d="M12 3.2c.8 1.2.8 2.2 0 2.8-.8-.6-.8-1.6 0-2.8z" fill="currentColor" stroke="none"/>
+    <path d="M12 6v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="7.5" y="8" width="9" height="4.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <rect x="4.5" y="12.8" width="15" height="6.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M3 19.2h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-builder" viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="5" rx="1.2"/><rect x="4" y="11" width="16" height="7" rx="1.5"/><path d="M3 18.5h18M12 3v3"/></symbol>
+  <symbol id="i-prep" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-quotes" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-charts" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.2" style="fill:var(--card)"/><circle cx="15" cy="12" r="2.2" style="fill:var(--card)"/><circle cx="10" cy="18" r="2.2" style="fill:var(--card)"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7 7 0 0 0 10 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- Desktop sidebar rail -->
+  <aside class="rail" aria-label="Main navigation">
+    <div class="brand">
+      <div class="bm"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div>
+      <div><b>BakeWise</b><small>CAKE QUOTE STUDIO</small></div>
+    </div>
+    <a id="hubBackBtn" class="btn sm hubbtn" href="../index.html" hidden>← Bakery Hub</a>
+    <nav>
+      <button class="navb on" data-view="builder"><svg class="ic"><use href="#i-builder"/></svg>Cake Builder</button>
+      <button class="navb" data-view="prep"><svg class="ic"><use href="#i-prep"/></svg>Prep Sheet</button>
+      <button class="navb" data-view="quotes"><svg class="ic"><use href="#i-quotes"/></svg>Saved Quotes</button>
+      <button class="navb" data-view="charts"><svg class="ic"><use href="#i-charts"/></svg>Serving Charts</button>
+    </nav>
+    <div class="foot">
+      <div class="lic" id="licPill">Licensed</div>
+      <div class="row">
+        <select id="curSel" aria-label="Currency">
+          <option value="USD">$</option><option value="GBP">£</option><option value="EUR">€</option><option value="CAD">CA$</option><option value="AUD">A$</option><option value="TRY">₺</option>
+        </select>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle espresso dark mode" title="Dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button class="icon-btn" id="setBtn" aria-label="Settings and backup" title="Settings &amp; backup"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <div style="min-width:0">
+    <!-- Mobile top header -->
+    <header class="mtop">
+      <div class="brand-m"><div class="bm"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div><span>BakeWise</span></div>
+      <div class="actions">
+        <a id="hubBackBtnM" class="pill-btn" href="../index.html" hidden>← Hub</a>
+        <button class="pill-btn" id="curBtnM" aria-label="Change currency">$</button>
+        <button class="icon-btn" id="themeBtnM" aria-label="Toggle dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button class="icon-btn" id="setBtnM" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ============ BUILDER ============ -->
+      <section class="view active" id="view-builder">
+        <div class="page-h">
+          <div><div class="eyebrow">Tiered Cake Builder</div><h2>Size it. Stack it. Quote it.</h2><p>Design tiered cakes, preview the blueprint and send polished client proposals.</p></div>
+        </div>
+        <div class="split">
+          <div>
+            <div class="card top-strip">
+              <label class="fld wide"><span>Event / Client Name</span><input id="evName" type="text" placeholder="e.g. Olivia &amp; Noah Wedding"></label>
+              <label class="fld"><span>Event Date</span><input id="evDate" type="date"></label>
+              <label class="fld"><span>Event Type</span>
+                <select id="evType"><option>Wedding</option><option>Birthday</option><option>Baby / Bridal Shower</option><option>Anniversary</option><option>Corporate / Custom</option></select></label>
+              <button class="btn ghost" id="newBlank"><svg class="ic"><use href="#i-plus"/></svg>New Blank</button>
+              <div class="row2">
+                <span class="lbl">Serving Cut Style</span>
+                <div class="seg" id="servSeg" role="group" aria-label="Serving style">
+                  <button type="button" data-s="wedding" class="on">Wedding (1"×2")</button>
+                  <button type="button" data-s="party">Party (2"×2")</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section A: Tier Stack Builder -->
+            <details class="card" open>
+              <summary><span class="num">A</span><h3>Tier Stack Builder <small class="hint" style="font-family:var(--fb);font-weight:500">(Top → Bottom)</small></h3><span class="sub" id="tierSub">0 serv</span></summary>
+              <div class="sec-body">
+                <div class="presets" id="tierPresets">
+                  <button type="button" class="chip" data-tp="1t">1-Tier Tall (6")</button>
+                  <button type="button" class="chip" data-tp="2t">2-Tier Classic (6"+8")</button>
+                  <button type="button" class="chip" data-tp="3t">3-Tier Wedding (6"+8"+10")</button>
+                </div>
+                <div id="tierList"></div>
+                <button type="button" class="btn ghost sm" id="addTier"><svg class="ic"><use href="#i-plus"/></svg>Add Tier (max 5)</button>
+              </div>
+            </details>
+
+            <!-- Section B: Pricing & Design Complexity -->
+            <details class="card" open>
+              <summary><span class="num">B</span><h3>Pricing &amp; Design Complexity</h3><span class="sub" id="designSub">1.0×</span></summary>
+              <div class="sec-body">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+                  <span class="lbl">Pricing Mode</span>
+                  <div class="seg" id="modeSeg" role="group" aria-label="Pricing mode">
+                    <button type="button" data-m="serving" class="on">Per Serving</button>
+                    <button type="button" data-m="flat">Per Tier Flat</button>
+                  </div>
+                </div>
+                <div class="grid2" style="margin-bottom:14px">
+                  <label class="fld" id="ppsWrap"><span id="ppsLbl">Base Price per Serving</span><input id="pps" type="number" min="0" step="0.25" inputmode="decimal"></label>
+                  <label class="fld"><span>Frosting Finish</span>
+                    <select id="frosting"><option>American Buttercream</option><option>Swiss / Italian Meringue</option><option>Ganache + Fondant</option><option>Cream Cheese</option></select></label>
+                </div>
+                <div class="lbl">Design Complexity Multiplier</div>
+                <div class="cgrid" id="compGrid"></div>
+              </div>
+            </details>
+
+            <!-- Section C: Add-Ons, Delivery & Deposit -->
+            <details class="card" open>
+              <summary><span class="num">C</span><h3>Add-Ons, Delivery &amp; Deposit</h3><span class="sub" id="addonSub">$0.00</span></summary>
+              <div class="sec-body">
+                <div id="addonList"></div>
+                <button type="button" class="btn ghost sm" id="addCustomAddon" style="margin-bottom:16px"><svg class="ic"><use href="#i-plus"/></svg>Custom Add-On</button>
+
+                <div style="border-top:1px dashed var(--bd);padding-top:14px;margin-bottom:14px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                    <span class="lbl">Delivery &amp; Setup</span>
+                    <div class="seg" id="delivSeg" role="group" aria-label="Delivery mode">
+                      <button type="button" data-d="pickup" class="on">Pickup (Free)</button>
+                      <button type="button" data-d="delivery">Delivery</button>
+                    </div>
+                  </div>
+                  <div id="delivFields" hidden>
+                    <div class="grid3">
+                      <label class="fld"><span>Distance (mi / km)</span><input id="delDist" type="number" min="0" step="1" inputmode="decimal"></label>
+                      <label class="fld"><span id="delRateLbl">Rate per mi/km</span><input id="delRate" type="number" min="0" step="0.25" inputmode="decimal"></label>
+                      <label class="fld"><span>Setup Fee</span><input id="delSetup" type="number" min="0" step="5" inputmode="decimal"></label>
+                    </div>
+                    <label style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:600;cursor:pointer">
+                      <input id="delRT" type="checkbox" style="width:17px;height:17px;accent-color:var(--accent);padding:0"> Charge round-trip mileage (×2)
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid3" style="border-top:1px dashed var(--bd);padding-top:14px">
+                  <label class="fld"><span>Retainer Deposit %</span><input id="depPct" type="number" min="0" max="100" step="5" inputmode="decimal"></label>
+                  <label class="fld"><span>Sales Tax % (optional)</span><input id="taxPct" type="number" min="0" max="30" step="0.25" inputmode="decimal"></label>
+                  <label class="fld"><span>Balance Due (days prior)</span><input id="dueDays" type="number" min="1" max="60" step="1" inputmode="numeric"></label>
+                </div>
+              </div>
+            </details>
+          </div>
+          <aside class="receipt-col" id="receiptDesk" aria-label="Live proposal ticket"></aside>
+        </div>
+      </section>
+
+      <!-- ============ PREP SHEET ============ -->
+      <section class="view" id="view-prep">
+        <div class="page-h">
+          <div><div class="eyebrow">Kitchen Prep Sheet</div><h2 id="prepTitle">Batter, Frosting &amp; Support</h2><p id="prepSub">Calculated automatically from your active cake in Builder.</p></div>
+          <button type="button" class="btn primary" id="printPrepBtn">Print Baker's Prep Sheet</button>
+        </div>
+        <div class="kpis four" id="prepKpis"></div>
+        <div class="tbl-wrap" style="margin-bottom:16px">
+          <table>
+            <thead><tr><th>Tier &amp; Pan</th><th class="n">Servings</th><th class="n">Batter</th><th class="n">Buttercream</th><th>Oven &amp; Est. Bake</th><th>Dowels &amp; Support</th></tr></thead>
+            <tbody id="prepBody"></tbody>
+          </table>
+        </div>
+        <div class="note" id="prepNote"></div>
+      </section>
+
+      <!-- ============ SAVED QUOTES ============ -->
+      <section class="view" id="view-quotes">
+        <div class="page-h"><div><div class="eyebrow">Booking Pipeline</div><h2>Saved Quotes</h2><p>Click any status pill to cycle Draft → Sent → Booked → Completed.</p></div></div>
+        <div class="kpis">
+          <div class="card kpi"><div class="l">Total Quotes</div><div class="v" id="kpiTotal">0</div></div>
+          <div class="card kpi"><div class="l">Booked Revenue</div><div class="v mono" id="kpiBooked" style="font-size:24px">$0.00</div><div class="s" id="kpiBookedSub"></div></div>
+          <div class="card kpi"><div class="l">Average Cake Order</div><div class="v mono" id="kpiAvg" style="font-size:24px">$0.00</div></div>
+        </div>
+        <div class="toolbar"><input type="search" id="qSearch" placeholder="Search client or event…" aria-label="Search saved quotes"></div>
+        <div class="pills" id="qPills"></div>
+        <div class="rgrid" id="qGrid"></div>
+      </section>
+
+      <!-- ============ SERVING CHARTS ============ -->
+      <section class="view" id="view-charts">
+        <div class="page-h"><div><div class="eyebrow">Reference &amp; Recommender</div><h2>Serving Charts &amp; Pan Guide</h2><p>Instant tier suggestions by guest count plus master pan capacities.</p></div></div>
+
+        <div class="card" style="padding:20px;margin-bottom:18px">
+          <h3 style="font-size:20px;margin-bottom:4px">Quick Guest-Count Recommender</h3>
+          <p class="hint" style="margin:0 0 14px">Enter your guest count and cut style to get 3 practical tier combinations.</p>
+          <div class="grid2" style="max-width:540px">
+            <label class="fld"><span>Guest Count</span><input id="recGuests" type="number" min="4" max="400" step="1" value="85" inputmode="numeric"></label>
+            <label class="fld"><span>Serving Style</span>
+              <select id="recStyle"><option value="wedding">Wedding (1"×2" slice)</option><option value="party">Party (2"×2" slice)</option></select></label>
+          </div>
+          <div class="sug-grid" id="sugGrid"></div>
+        </div>
+
+        <div class="card" style="padding:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+            <div><h3 style="font-size:20px">Master Cake Serving &amp; Coverage Chart</h3><p class="hint" style="margin:2px 0 0">Based on standard 4" tall (2-layer) tiers. Classic Tall (3-layer · 6") adds ~35% servings &amp; 50% batter.</p></div>
+            <div class="seg" id="chartSeg">
+              <button type="button" data-sh="Round" class="on">Round Pans</button>
+              <button type="button" data-sh="Square">Square Pans</button>
+            </div>
+          </div>
+          <div class="tbl-wrap" style="box-shadow:none">
+            <table>
+              <thead><tr><th>Pan Size</th><th class="n">Wedding (1"×2")</th><th class="n">Party (2"×2")</th><th class="n">Batter (cups)</th><th class="n">Buttercream</th><th class="n">Fondant</th><th class="n">Drum Board</th></tr></thead>
+              <tbody id="chartBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile sticky summary bar -->
+<div class="mbar" id="mbar">
+  <div class="txt" id="mbarText"></div>
+  <button type="button" class="btn primary sm" id="mbarBtn">Quote ▲</button>
+</div>
+
+<!-- Mobile bottom tab bar -->
+<nav class="tabbar" aria-label="Main navigation">
+  <button class="navb on" data-view="builder"><svg class="ic"><use href="#i-builder"/></svg>Builder</button>
+  <button class="navb" data-view="prep"><svg class="ic"><use href="#i-prep"/></svg>Prep</button>
+  <button class="navb" data-view="quotes"><svg class="ic"><use href="#i-quotes"/></svg>Quotes</button>
+  <button class="navb" data-view="charts"><svg class="ic"><use href="#i-charts"/></svg>Charts</button>
+</nav>
+
+<!-- Mobile Quote drawer -->
+<div class="drawer" id="drawer">
+  <div class="scrim" id="drawerScrim"></div>
+  <div class="sheet"><div class="grab"></div><div id="drawerBody"></div><button type="button" class="btn" id="drawerClose" style="width:100%">Close</button></div>
+</div>
+
+<!-- Activation gate -->
+<div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="mbox">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="bm" style="width:44px;height:44px"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></div><div class="eyebrow">BakeWise · Cake Quote Studio</div></div>
+    <div id="gStep1">
+      <h3 id="gTitle">Welcome to your cake studio</h3>
+      <p class="lead">Step 1 of 2 — enter the license key from your purchase.</p>
+      <label class="fld"><span>License key</span><input id="gKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter your key"></label>
+      <div class="err" id="gErr"></div>
+      <button type="button" class="btn primary" id="gNext" style="width:100%">Continue</button>
+    </div>
+    <div id="gStep2" hidden>
+      <h3>Make it yours</h3>
+      <p class="lead">Step 2 of 2 — this appears on your client proposals and printed prep sheets.</p>
+      <label class="fld"><span>Your name / bakery name</span><input id="gName" type="text" maxlength="60" placeholder="e.g. Maple &amp; Rye Bakehouse"></label>
+      <div class="err" id="gErr2"></div>
+      <button type="button" class="btn primary" id="gDone" style="width:100%">Open my studio</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal" id="setModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="mhead"><div><h3>Workspace Settings</h3><p class="lead">Personalize BakeWise Cake Studio and back up your quotes.</p></div><button type="button" class="icon-btn" id="setClose" aria-label="Close settings">×</button></div>
+    <label class="fld"><span>Bakery name (shown on proposals, quotes &amp; prep sheets)</span><input id="setBakery" type="text" maxlength="60"></label>
+    <div class="sect"><h4>Accent color</h4><div class="swatches" id="swatches"></div></div>
+    <div class="sect">
+      <h4>Backup &amp; Restore</h4>
+      <p class="hint" style="margin:0 0 8px">One code backs up your saved quotes, draft, currency, theme and license.</p>
+      <textarea class="code" id="bkCode" placeholder="BWCAKE1:..." spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="bkExport">Export code</button><button type="button" class="btn sm" id="bkCopy">Copy</button><button type="button" class="btn sm" id="bkImport">Restore from code</button></div>
+    </div>
+    <div class="sect"><h4>License</h4><p class="hint" id="setLic" style="margin:0 0 8px"></p><button type="button" class="btn sm danger" id="deact">Deactivate this device</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- storage ---------- */
+var K = { quotes:'bw_cake_quotes', draft:'bw_cake_draft', key:'bw_cake_activation_key', code:'bw_cake_license_code', user:'bw_cake_license_user', theme:'bw_cake_theme', accent:'bw_cake_accent', cur:'bw_cake_currency', bakery:'bw_cake_bakery_name' };
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function jGet(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+function jSet(k, v){ lsSet(k, JSON.stringify(v)); }
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(){ return 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+var SYM = { USD:'$', GBP:'£', EUR:'€', CAD:'CA$', AUD:'A$', TRY:'₺' };
+var CURS = ['USD','GBP','EUR','CAD','AUD','TRY'];
+var curCode = 'USD';
+function fmt(n, dp){ dp = dp == null ? 2 : dp; var a = Math.abs(n); return (n < 0 && a >= 0.005 ? '-' : '') + SYM[curCode] + a.toLocaleString('en-US', { minimumFractionDigits:dp, maximumFractionDigits:dp }); }
+function fmtN(n){ return (Math.round(num(n) * 10) / 10).toString(); }
+function fmtDate(d){ if (!d) return 'Date TBD'; var p = d.split('-'); if (p.length !== 3) return d; var dt = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(dt) ? d : dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); }
+var toastT;
+function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function bakeryName(){ return lsGet(K.bakery, '') || lsGet('bw_cost_bakery_name', '') || lsGet(K.user, '') || 'Your Bakery'; }
+
+/* ---------- culinary pan data (standard 2-layer 4" tall) ---------- */
+var SIZES = [4,5,6,7,8,9,10,12,14];
+var SHAPES = ['Round','Square','Heart','Hexagon'];
+var PAN_R = {
+  4:{w:6,p:4,bat:1.5,bc:1.25,fon:8,bake:'22–26 min',flat:45},
+  5:{w:8,p:6,bat:2.25,bc:1.75,fon:11,bake:'24–28 min',flat:60},
+  6:{w:12,p:10,bat:3.5,bc:2.5,fon:14,bake:'28–32 min',flat:85},
+  7:{w:18,p:14,bat:4.5,bc:3.0,fon:18,bake:'30–35 min',flat:110},
+  8:{w:24,p:18,bat:5.5,bc:3.75,fon:22,bake:'32–38 min',flat:140},
+  9:{w:32,p:24,bat:7.0,bc:4.5,fon:26,bake:'35–42 min',flat:175},
+  10:{w:38,p:28,bat:8.5,bc:5.25,fon:32,bake:'40–48 min',flat:215},
+  12:{w:56,p:40,bat:12.0,bc:7.0,fon:44,bake:'45–55 min',flat:295},
+  14:{w:78,p:56,bat:16.5,bc:9.0,fon:58,bake:'50–60 min',flat:390}
+};
+var PAN_S = {
+  4:{w:8,p:4,bat:2.0,bc:1.5,fon:10,bake:'24–28 min',flat:52},
+  5:{w:12,p:8,bat:3.0,bc:2.0,fon:14,bake:'26–30 min',flat:70},
+  6:{w:18,p:12,bat:4.25,bc:3.0,fon:18,bake:'30–35 min',flat:100},
+  7:{w:24,p:16,bat:5.5,bc:3.75,fon:22,bake:'32–38 min',flat:130},
+  8:{w:32,p:20,bat:7.0,bc:4.5,fon:28,bake:'35–42 min',flat:165},
+  9:{w:40,p:26,bat:8.75,bc:5.5,fon:34,bake:'38–46 min',flat:205},
+  10:{w:50,p:32,bat:10.5,bc:6.5,fon:40,bake:'42–52 min',flat:250},
+  12:{w:72,p:48,bat:15.0,bc:8.5,fon:56,bake:'48–58 min',flat:345},
+  14:{w:98,p:64,bat:20.5,bc:11.0,fon:72,bake:'54–64 min',flat:460}
+};
+var HEIGHTS = {
+  standard:{label:'Standard (2-layer · 4")', inches:4, serv:1.0, bat:1.0, bc:1.0, fon:1.0, flat:1.0},
+  tall:{label:'Classic Tall (3-layer · 6")', inches:6, serv:1.35, bat:1.5, bc:1.4, fon:1.35, flat:1.25},
+  double:{label:'Double Barrel (4-layer · 8")', inches:8, serv:1.8, bat:2.0, bc:1.85, fon:1.75, flat:1.75}
+};
+var COMP = [
+  {id:'classic', name:'Classic Buttercream', mult:1.0, desc:'Smooth or textured buttercream, simple border'},
+  {id:'artisan', name:'Modern Artisan', mult:1.25, desc:'Drip, semi-naked, palette knife, simple florals'},
+  {id:'vintage', name:'Fondant / Vintage Piping', mult:1.5, desc:'Smooth fondant, Lambeth piping, metallic accents'},
+  {id:'bespoke', name:'Bespoke Sugar Art', mult:1.85, desc:'Hand-sculpted toppers, sugar flowers, intricate painting'}
+];
+var STATUSES = ['Draft','Sent','Booked','Completed'];
+var ACCENTS = [['Berry Jam','#9B3B5A'],['Terracotta','#B84A27'],['Pistachio','#3E6B4E'],['Honey Caramel','#B5761E'],['Espresso','#5C3D2E']];
+
+function defaultAddons(){
+  return [
+    {id:'a_florals', name:'Fresh Florals', price:35, qty:1, perTier:false, on:false, custom:false},
+    {id:'a_topper', name:'Acrylic / Custom Topper', price:18, qty:1, perTier:false, on:false, custom:false},
+    {id:'a_gold', name:'Edible Gold Leaf', price:20, qty:1, perTier:false, on:false, custom:false},
+    {id:'a_macaron', name:'Macaron / Berry Garnish', price:24, qty:1, perTier:false, on:false, custom:false},
+    {id:'a_diet', name:'Gluten-Free / Vegan Surcharge', price:15, qty:1, perTier:true, on:false, custom:false},
+    {id:'a_rush', name:'Rush Order Fee (< 7 days)', price:35, qty:1, perTier:false, on:false, custom:false}
+  ];
+}
+function T(shape,size,height,flavor,filling,flat){
+  var base = (shape === 'Square' ? PAN_S[size] : PAN_R[size]) || PAN_R[6];
+  var hm = HEIGHTS[height] || HEIGHTS.tall;
+  return { shape:shape, size:size, height:height, flavor:flavor || 'Vanilla Bean', filling:filling || 'Vanilla Buttercream', flatPrice: flat != null ? flat : Math.round(base.flat * hm.flat) };
+}
+function baseQuote(){
+  return {
+    id:'', name:'', date:'', type:'Wedding', style:'wedding', status:'Draft',
+    tiers:[T('Round',6,'tall','Vanilla Bean','Raspberry Compote')],
+    mode:'serving', pps:6.50, frosting:'Swiss / Italian Meringue', comp:'classic',
+    addons:defaultAddons(),
+    deliv:'pickup', delDist:15, delRate:2.00, delRT:false, delSetup:25,
+    depPct:50, taxPct:0, dueDays:7, updated:Date.now()
+  };
+}
+function starterQuotes(){
+  var q1 = baseQuote();
+  q1.id='q_olivia'; q1.name='Olivia & Noah — 3-Tier Classic Wedding Cake'; q1.date='2027-06-12'; q1.type='Wedding'; q1.style='wedding'; q1.status='Booked';
+  q1.tiers=[T('Round',6,'tall','Lemon Elderflower','Lemon Curd'), T('Round',8,'tall','Vanilla Bean','Raspberry Compote'), T('Round',10,'tall','Almond Velvet','Champagne Buttercream')];
+  q1.pps=6.50; q1.frosting='Swiss / Italian Meringue'; q1.comp='artisan';
+  q1.addons[0].on=true; q1.deliv='delivery'; q1.delDist=18; q1.delRate=2.00; q1.delRT=true; q1.delSetup=35;
+
+  var q2 = baseQuote();
+  q2.id='q_maya'; q2.name="Maya's 30th — 2-Tier Vintage Lambeth Cake"; q2.date='2027-03-20'; q2.type='Birthday'; q2.style='party'; q2.status='Sent';
+  q2.tiers=[T('Round',6,'tall','Dark Chocolate','Espresso Ganache'), T('Round',8,'tall','Red Velvet','Cream Cheese Frosting')];
+  q2.pps=6.50; q2.frosting='American Buttercream'; q2.comp='vintage';
+  q2.addons[2].on=true; q2.deliv='pickup';
+
+  var q3 = baseQuote();
+  q3.id='q_leo'; q3.name="Leo's First Birthday — 1-Tier Tall Woodland Cake"; q3.date='2027-02-14'; q3.type='Birthday'; q3.style='party'; q3.status='Draft';
+  q3.tiers=[T('Round',6,'tall','Funfetti Vanilla','Strawberry Jam')];
+  q3.pps=6.50; q3.frosting='American Buttercream'; q3.comp='classic';
+  q3.addons[1].on=true; q3.deliv='pickup';
+
+  return [q1, q2, q3];
+}
+
+/* ---------- state ---------- */
+var quotes = jGet(K.quotes, null);
+if (!Array.isArray(quotes)) { quotes = starterQuotes(); jSet(K.quotes, quotes); }
+var cur = jGet(K.draft, null);
+if (!cur || !Array.isArray(cur.tiers)) cur = clone(quotes[0] || baseQuote());
+var view = 'builder', qFilter = 'All', chartShape = 'Round';
+
+/* ---------- calculations ---------- */
+function tierMetrics(t, style, mode, pps){
+  var base = (t.shape === 'Square' ? PAN_S[t.size] : PAN_R[t.size]) || PAN_R[6];
+  var hm = HEIGHTS[t.height] || HEIGHTS.tall;
+  var sf = t.shape === 'Heart' ? 0.92 : t.shape === 'Hexagon' ? 1.08 : 1.0;
+  var bf = t.shape === 'Heart' ? 0.95 : t.shape === 'Hexagon' ? 1.08 : 1.0;
+  var cf = (t.shape === 'Heart' || t.shape === 'Hexagon') ? 1.05 : 1.0;
+  var rawServ = (style === 'party' ? base.p : base.w) * sf * hm.serv;
+  var serv = Math.max(1, Math.round(rawServ));
+  var batCups = base.bat * bf * hm.bat;
+  var bcCups = base.bc * cf * hm.bc;
+  var fonOz = base.fon * cf * hm.fon;
+  var basePrice = mode === 'flat' ? Math.max(0, num(t.flatPrice)) : serv * Math.max(0, num(pps));
+  return { t:t, serv:serv, batCups:batCups, batG:Math.round(batCups * 230), bcCups:bcCups, bcG:Math.round(bcCups * 225), fonOz:fonOz, fonG:Math.round(fonOz * 28.35), inches:hm.inches, bake:base.bake, basePrice:basePrice };
+}
+function dowelsFor(upperSize){
+  if (upperSize <= 6) return 4;
+  if (upperSize <= 8) return 6;
+  if (upperSize <= 10) return 8;
+  return 10;
+}
+function calc(q){
+  var tCount = q.tiers.length;
+  var tiers = q.tiers.map(function(t){ return tierMetrics(t, q.style, q.mode, q.pps); });
+  var totalServ = 0, baseCake = 0, batCups = 0, batG = 0, bcCups = 0, bcG = 0, fonOz = 0, fonG = 0, totalH = 0, maxSize = 0;
+  tiers.forEach(function(m, idx){
+    totalServ += m.serv; baseCake += m.basePrice;
+    batCups += m.batCups; batG += m.batG; bcCups += m.bcCups; bcG += m.bcG; fonOz += m.fonOz; fonG += m.fonG;
+    totalH += m.inches; if (m.t.size > maxSize) maxSize = m.t.size;
+    m.dowels = idx === 0 ? 0 : dowelsFor(tiers[idx - 1].t.size);
+  });
+  var compObj = COMP[0];
+  COMP.forEach(function(c){ if (c.id === q.comp) compObj = c; });
+  var designAdd = baseCake * (compObj.mult - 1);
+  var cakeWithDesign = baseCake * compObj.mult;
+
+  var addonsTotal = 0;
+  var activeAddons = [];
+  (q.addons || []).forEach(function(a){
+    if (!a.on) return;
+    var qty = a.perTier ? Math.max(1, tCount) : Math.max(1, num(a.qty));
+    var cost = Math.max(0, num(a.price)) * qty;
+    addonsTotal += cost;
+    activeAddons.push({ name:a.name || 'Custom add-on', qty:qty, perTier:a.perTier, cost:cost });
+  });
+
+  var delivCost = 0;
+  if (q.deliv === 'delivery') {
+    var miles = Math.max(0, num(q.delDist)) * (q.delRT ? 2 : 1);
+    delivCost = miles * Math.max(0, num(q.delRate)) + Math.max(0, num(q.delSetup));
+  }
+  var subtotal = cakeWithDesign + addonsTotal + delivCost;
+  var taxPct = Math.min(30, Math.max(0, num(q.taxPct)));
+  var tax = subtotal * taxPct / 100;
+  var total = subtotal + tax;
+  var depPct = Math.min(100, Math.max(0, num(q.depPct)));
+  var deposit = total * depPct / 100;
+  var balance = total - deposit;
+  var perServ = totalServ > 0 ? total / totalServ : 0;
+  return {
+    q:q, tiers:tiers, tCount:tCount, totalServ:totalServ,
+    baseCake:baseCake, comp:compObj, designAdd:designAdd, cakeWithDesign:cakeWithDesign,
+    addonsTotal:addonsTotal, activeAddons:activeAddons, delivCost:delivCost,
+    subtotal:subtotal, taxPct:taxPct, tax:tax, total:total,
+    depPct:depPct, deposit:deposit, balance:balance, perServ:perServ,
+    batCups:batCups, batG:batG, bcCups:bcCups, bcG:bcG, fonOz:fonOz, fonG:fonG,
+    totalH:totalH, drumSize: maxSize ? maxSize + 2 : 8, centerDowel: tCount >= 3
+  };
+}
+
+/* ---------- dynamic SVG tiered cake blueprint ---------- */
+function cakeSVG(c){
+  var tiers = c.tiers;
+  if (!tiers.length) return '<svg width="220" height="70" viewBox="0 0 220 70"><text x="110" y="38" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#8A7766">Add a tier to preview</text></svg>';
+  var W = 230, scaleH = 4.0, maxPxW = 166;
+  var maxSz = 10; tiers.forEach(function(m){ if (m.t.size > maxSz) maxSz = m.t.size; });
+  var totalPxH = 0;
+  tiers.forEach(function(m){ totalPxH += m.inches * scaleH; });
+  var padTop = 12, boardH = 6, padBot = 12;
+  var H = Math.max(70, Math.round(padTop + totalPxH + boardH + padBot));
+  var y = padTop;
+  var out = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tiered cake blueprint">';
+  // subtle cake topper pin on top tier
+  var topW = Math.max(44, Math.round(tiers[0].t.size / Math.max(12, maxSz) * maxPxW));
+  out += '<line x1="115" y1="5" x2="115" y2="' + (padTop) + '" stroke="#9B3B5A" stroke-width="1.3" stroke-dasharray="2 2"/>';
+  out += '<circle cx="115" cy="5" r="2.5" fill="#9B3B5A"/>';
+
+  var fills = ['#FFFDF8','#F9F1E4','#F4E8D6','#EFE0CA','#E9D6BC'];
+  tiers.forEach(function(m, idx){
+    var tw = Math.max(46, Math.round((m.t.size / Math.max(12, maxSz)) * maxPxW));
+    var th = Math.round(m.inches * scaleH);
+    var x = Math.round((W - tw) / 2);
+    var rx = m.t.shape === 'Square' ? 2 : 5;
+    var fill = fills[idx % fills.length];
+    out += '<rect x="' + x + '" y="' + y + '" width="' + tw + '" height="' + th + '" rx="' + rx + '" fill="' + fill + '" stroke="#5C3D2E" stroke-width="1.35"/>';
+    // subtle frosting accent trim at bottom of tier
+    out += '<line x1="' + (x + 2) + '" y1="' + (y + th - 2) + '" x2="' + (x + tw - 2) + '" y2="' + (y + th - 2) + '" stroke="#9B3B5A" stroke-width="1.5" stroke-opacity="0.55"/>';
+    // label inside tier
+    var lbl = m.t.size + '" ' + (m.t.shape === 'Round' ? '' : m.t.shape.slice(0,2) + ' ') + '· ' + m.serv + 's';
+    out += '<text x="115" y="' + (y + th / 2 + 4) + '" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#2B211B">' + esc(lbl) + '</text>';
+    // height tick on right
+    out += '<text x="' + (x + tw + 6) + '" y="' + (y + th / 2 + 3.5) + '" font-family="JetBrains Mono,monospace" font-size="9" fill="#8A7766">' + m.inches + '"</text>';
+    y += th;
+  });
+  // drum board underneath
+  var botW = Math.max(46, Math.round((tiers[tiers.length - 1].t.size / Math.max(12, maxSz)) * maxPxW));
+  var drumW = Math.min(W - 16, botW + 24);
+  var dx = Math.round((W - drumW) / 2);
+  out += '<rect x="' + dx + '" y="' + y + '" width="' + drumW + '" height="' + boardH + '" rx="3" fill="#D9C7B0" stroke="#5C3D2E" stroke-width="1.2"/>';
+  out += '<text x="115" y="' + (y + boardH + 11) + '" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#8A7766">' + c.drumSize + '" drum · ' + c.totalH + '" total height</text>';
+  out += '</svg>';
+  return out;
+}
+
+/* ---------- paper proposal ticket ---------- */
+function ln(label, val, sub, cls){ return '<div class="ln ' + (cls || '') + '"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + val + '</b></div>'; }
+function ticketHTML(c){
+  var q = c.q, styleLbl = q.style === 'party' ? 'Party' : 'Wedding';
+  var tierWord = c.tCount === 1 ? '1 Tier' : c.tCount + ' Tiers';
+  var s = '<div class="ticket-wrap"><div class="ticket">' +
+    '<div class="t-head"><div class="t-shop">' + esc(bakeryName()) + '</div>' +
+    '<div class="t-title">' + esc(q.name || 'Custom Cake Proposal') + '</div>' +
+    '<div class="t-sub">' + esc(fmtDate(q.date)) + ' · ' + c.totalServ + ' ' + styleLbl + ' Servings · ' + tierWord + '</div></div>' +
+    '<div class="cake-svg-box">' + cakeSVG(c) + '</div>' +
+    '<div class="rule"></div>' +
+    ln('Base Cake', fmt(c.baseCake), q.mode === 'flat' ? 'Per-tier flat pricing' : c.totalServ + ' serv × ' + fmt(num(q.pps))) +
+    (c.designAdd > 0 ? ln('Design (' + c.comp.mult + '×)', '+' + fmt(c.designAdd), esc(c.comp.name)) : ln('Design (' + c.comp.mult + '×)', 'Included', esc(c.comp.name))) +
+    (c.addonsTotal > 0 ? ln('Custom Add-Ons', fmt(c.addonsTotal), c.activeAddons.length + ' selected') : '') +
+    (q.deliv === 'delivery' ? ln('Delivery & Setup', fmt(c.delivCost), fmtN(num(q.delDist) * (q.delRT ? 2 : 1)) + ' mi/km' + (q.delRT ? ' RT' : '')) : ln('Pickup', 'Free')) +
+    (c.tax > 0 ? ln('Sales Tax · ' + fmtN(c.taxPct) + '%', fmt(c.tax)) : '') +
+    '<div class="rule"></div>' +
+    '<div class="t-sec">Total Client Quote</div>' +
+    '<div class="t-big">' + fmt(c.total) + '</div>' +
+    ln('Effective price / serving', fmt(c.perServ)) +
+    '<div class="t-pay">' +
+      ln('Deposit to Book (' + Math.round(c.depPct) + '%)', fmt(c.deposit), '', 'tot') +
+      ln('Remaining Balance', fmt(c.balance), 'Due ' + Math.max(1, Math.round(num(q.dueDays))) + ' days prior') +
+    '</div>' +
+    '<div class="t-actions">' +
+      '<button type="button" class="btn primary" data-act="save">Save Quote</button>' +
+      '<button type="button" class="btn" data-act="copy">Copy Proposal</button>' +
+      '<button type="button" class="btn" data-act="print">Print Quote</button>' +
+    '</div>' +
+    '</div></div>';
+  return s;
+}
+
+/* ---------- builder rendering ---------- */
+function renderTiers(){
+  var isFlat = cur.mode === 'flat';
+  $('tierList').innerHTML = cur.tiers.length ? cur.tiers.map(function(t, i){
+    var m = tierMetrics(t, cur.style, cur.mode, cur.pps);
+    var shOpts = SHAPES.map(function(sh){ return '<option' + (sh === t.shape ? ' selected' : '') + '>' + sh + '</option>'; }).join('');
+    var szOpts = SIZES.map(function(sz){ return '<option value="' + sz + '"' + (sz == t.size ? ' selected' : '') + '>' + sz + '"</option>'; }).join('');
+    var hOpts = Object.keys(HEIGHTS).map(function(hk){ return '<option value="' + hk + '"' + (hk === t.height ? ' selected' : '') + '>' + HEIGHTS[hk].label + '</option>'; }).join('');
+    var tierLabel = 'T' + (i + 1);
+    return '<div class="trow" data-i="' + i + '">' +
+      '<div class="trow-top">' +
+        '<span class="tbadge">' + tierLabel + '</span>' +
+        '<select data-f="shape" aria-label="Tier shape">' + shOpts + '</select>' +
+        '<select data-f="size" aria-label="Tier size">' + szOpts + '</select>' +
+        '<select data-f="height" aria-label="Tier height">' + hOpts + '</select>' +
+        '<span class="tstat"><span>' + m.serv + ' serv</span> · <b>' + fmt(m.basePrice) + '</b></span>' +
+        '<button type="button" class="rm" aria-label="Remove tier" title="Remove tier">×</button>' +
+      '</div>' +
+      '<div class="trow-bot' + (isFlat ? ' flat' : '') + '">' +
+        '<input data-f="flavor" type="text" placeholder="Cake flavor (e.g. Vanilla Bean)" value="' + esc(t.flavor) + '" aria-label="Cake flavor">' +
+        '<input data-f="filling" type="text" placeholder="Filling (e.g. Raspberry Compote)" value="' + esc(t.filling) + '" aria-label="Filling">' +
+        (isFlat ? '<input data-f="flatPrice" type="number" min="0" step="5" inputmode="decimal" value="' + num(t.flatPrice) + '" aria-label="Tier flat price" title="Tier flat price">' : '') +
+      '</div></div>';
+  }).join('') : '<div class="empty">No tiers yet. Add a tier or click a preset above.</div>';
+}
+function renderComp(){
+  $('compGrid').innerHTML = COMP.map(function(c){
+    return '<button type="button" class="ccard' + (cur.comp === c.id ? ' on' : '') + '" data-cid="' + c.id + '">' +
+      '<div class="ct"><span>' + esc(c.name) + '</span><span class="cm">' + c.mult + '×</span></div>' +
+      '<div class="cd">' + esc(c.desc) + '</div></button>';
+  }).join('');
+}
+function renderAddons(){
+  var tCount = Math.max(1, cur.tiers.length);
+  $('addonList').innerHTML = (cur.addons || []).map(function(a, i){
+    var qty = a.perTier ? tCount : Math.max(1, num(a.qty));
+    var cost = a.on ? Math.max(0, num(a.price)) * qty : 0;
+    return '<div class="arow" data-ai="' + i + '">' +
+      (a.custom
+        ? '<input type="checkbox" data-af="on"' + (a.on ? ' checked' : '') + ' aria-label="Include add-on"><input type="text" data-af="name" placeholder="Custom add-on name" value="' + esc(a.name) + '">'
+        : '<label class="ck"><input type="checkbox" data-af="on"' + (a.on ? ' checked' : '') + '><span>' + esc(a.name) + '</span></label>') +
+      (a.perTier ? '<span class="atag">×' + tCount + ' tier' + (tCount > 1 ? 's' : '') + '</span>' : '<input type="number" data-af="qty" min="1" step="1" value="' + Math.max(1, num(a.qty)) + '" aria-label="Quantity" title="Quantity">') +
+      '<input type="number" data-af="price" min="0" step="1" inputmode="decimal" value="' + num(a.price) + '" aria-label="Unit price" title="Unit price">' +
+      '<span class="ac">' + (a.on ? fmt(cost) : '—') + '</span>' +
+      (a.custom ? '<button type="button" class="rm" data-af="del" aria-label="Remove add-on">×</button>' : '') +
+    '</div>';
+  }).join('');
+}
+function fillFields(){
+  $('evName').value = cur.name || '';
+  $('evDate').value = cur.date || '';
+  $('evType').value = cur.type || 'Wedding';
+  $('pps').value = cur.pps;
+  $('frosting').value = cur.frosting || 'Swiss / Italian Meringue';
+  $('delDist').value = cur.delDist;
+  $('delRate').value = cur.delRate;
+  $('delRT').checked = !!cur.delRT;
+  $('delSetup').value = cur.delSetup;
+  $('depPct').value = cur.depPct;
+  $('taxPct').value = cur.taxPct;
+  $('dueDays').value = cur.dueDays;
+  $('servSeg').querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.s === cur.style); });
+  $('modeSeg').querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.m === cur.mode); });
+  $('delivSeg').querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.d === cur.deliv); });
+  $('ppsWrap').hidden = cur.mode === 'flat';
+  $('delivFields').hidden = cur.deliv !== 'delivery';
+  renderTiers(); renderComp(); renderAddons(); updateCalc();
+}
+var lastCalc = null;
+function updateCalc(persist){
+  var c = lastCalc = calc(cur);
+  // refresh tier inline stats without losing focus
+  var rows = $('tierList').querySelectorAll('.trow');
+  rows.forEach(function(r, i){
+    var m = c.tiers[i], st = r.querySelector('.tstat');
+    if (m && st) st.innerHTML = '<span>' + m.serv + ' serv</span> · <b>' + fmt(m.basePrice) + '</b>';
+  });
+  var arows = $('addonList').querySelectorAll('.arow');
+  arows.forEach(function(r, i){
+    var a = cur.addons[i], el = r.querySelector('.ac');
+    if (!a || !el) return;
+    var qty = a.perTier ? Math.max(1, cur.tiers.length) : Math.max(1, num(a.qty));
+    el.textContent = a.on ? fmt(Math.max(0, num(a.price)) * qty) : '—';
+  });
+  $('tierSub').textContent = c.totalServ + ' serv · ' + fmt(c.baseCake);
+  $('designSub').textContent = c.comp.mult + '× · ' + fmt(c.cakeWithDesign);
+  $('addonSub').textContent = fmt(c.addonsTotal + c.delivCost);
+  $('ppsLbl').textContent = 'Base Price per Serving (' + SYM[curCode] + ')';
+  $('delRateLbl').textContent = 'Rate (' + SYM[curCode] + '/mi or km)';
+  var t = ticketHTML(c);
+  $('receiptDesk').innerHTML = t; $('drawerBody').innerHTML = t;
+  $('mbarText').innerHTML = '<b>' + c.totalServ + ' serv</b> · Total <b>' + fmt(c.total) + '</b> · Dep <b>' + fmt(c.deposit) + '</b>';
+  if (persist !== false) jSet(K.draft, cur);
+}
+
+/* ---------- builder events ---------- */
+[['evName','name','s'],['evDate','date','s'],['evType','type','s'],['pps','pps','n'],['frosting','frosting','s'],['delDist','delDist','n'],['delRate','delRate','n'],['delSetup','delSetup','n'],['depPct','depPct','n'],['taxPct','taxPct','n'],['dueDays','dueDays','n']].forEach(function(f){
+  var el = $(f[0]);
+  el.addEventListener('input', function(){ cur[f[1]] = f[2] === 'n' ? num(el.value) : el.value; updateCalc(); });
+});
+$('delRT').addEventListener('change', function(){ cur.delRT = $('delRT').checked; updateCalc(); });
+$('servSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  cur.style = b.dataset.s;
+  $('servSeg').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  updateCalc();
+});
+$('modeSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  cur.mode = b.dataset.m;
+  $('modeSeg').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  $('ppsWrap').hidden = cur.mode === 'flat';
+  renderTiers(); updateCalc();
+});
+$('delivSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  cur.deliv = b.dataset.d;
+  $('delivSeg').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  $('delivFields').hidden = cur.deliv !== 'delivery';
+  updateCalc();
+});
+$('tierList').addEventListener('input', function(e){
+  var t = e.target, row = t.closest('.trow'); if (!row) return;
+  var f = t.dataset.f; if (!f) return;
+  var tr = cur.tiers[+row.dataset.i]; if (!tr) return;
+  tr[f] = (f === 'size' || f === 'flatPrice') ? num(t.value) : t.value;
+  updateCalc();
+});
+$('tierList').addEventListener('change', function(e){
+  var t = e.target, row = t.closest('.trow'); if (!row) return;
+  var f = t.dataset.f;
+  if (f === 'shape' || f === 'size' || f === 'height') {
+    var tr = cur.tiers[+row.dataset.i];
+    tr[f] = f === 'size' ? num(t.value) : t.value;
+    var base = (tr.shape === 'Square' ? PAN_S[tr.size] : PAN_R[tr.size]) || PAN_R[6];
+    tr.flatPrice = Math.round(base.flat * (HEIGHTS[tr.height] || HEIGHTS.tall).flat);
+    renderTiers(); updateCalc();
+  }
+});
+$('tierList').addEventListener('click', function(e){
+  var b = e.target.closest('.rm'); if (!b) return;
+  if (cur.tiers.length <= 1) { toast('Keep at least 1 tier'); return; }
+  cur.tiers.splice(+b.closest('.trow').dataset.i, 1);
+  renderTiers(); renderAddons(); updateCalc();
+});
+$('addTier').addEventListener('click', function(){
+  if (cur.tiers.length >= 5) { toast('Maximum 5 tiers per cake'); return; }
+  var last = cur.tiers[cur.tiers.length - 1];
+  var nextSz = last ? Math.min(14, last.size + 2) : 6;
+  if (SIZES.indexOf(nextSz) < 0) nextSz = 10;
+  cur.tiers.push(T(last ? last.shape : 'Round', nextSz, last ? last.height : 'tall', 'Vanilla Bean', 'Buttercream'));
+  renderTiers(); renderAddons(); updateCalc();
+});
+$('tierPresets').addEventListener('click', function(e){
+  var b = e.target.closest('.chip'); if (!b) return;
+  var k = b.dataset.tp;
+  if (k === '1t') cur.tiers = [T('Round',6,'tall','Vanilla Bean','Berry Compote')];
+  else if (k === '2t') cur.tiers = [T('Round',6,'tall','Vanilla Bean','Raspberry Compote'), T('Round',8,'tall','Dark Chocolate','Chocolate Ganache')];
+  else if (k === '3t') cur.tiers = [T('Round',6,'tall','Lemon Elderflower','Lemon Curd'), T('Round',8,'tall','Vanilla Bean','Raspberry Compote'), T('Round',10,'tall','Almond Velvet','Champagne Buttercream')];
+  renderTiers(); renderAddons(); updateCalc(); toast('Tier preset loaded');
+});
+$('compGrid').addEventListener('click', function(e){
+  var b = e.target.closest('.ccard'); if (!b) return;
+  cur.comp = b.dataset.cid; renderComp(); updateCalc();
+});
+$('addonList').addEventListener('input', function(e){
+  var t = e.target, row = t.closest('.arow'); if (!row) return;
+  var a = cur.addons[+row.dataset.ai]; if (!a) return;
+  var f = t.dataset.af;
+  if (f === 'on') a.on = t.checked;
+  else if (f === 'qty' || f === 'price') a[f] = num(t.value);
+  else if (f === 'name') a.name = t.value;
+  updateCalc();
+});
+$('addonList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-af="del"]'); if (!b) return;
+  cur.addons.splice(+b.closest('.arow').dataset.ai, 1); renderAddons(); updateCalc();
+});
+$('addCustomAddon').addEventListener('click', function(){
+  cur.addons.push({ id:'a_' + uid(), name:'', price:25, qty:1, perTier:false, on:true, custom:true });
+  renderAddons(); updateCalc();
+  var inp = $('addonList').querySelector('.arow:last-child input[data-af="name"]'); if (inp) inp.focus();
+});
+$('newBlank').addEventListener('click', function(){ cur = baseQuote(); fillFields(); toast('New blank quote ready'); $('evName').focus(); });
+
+/* ticket actions */
+function onAct(e){
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var a = b.dataset.act;
+  if (a === 'save') saveQuote(); else if (a === 'copy') copyProposal(); else if (a === 'print') printDoc('quote');
+}
+$('receiptDesk').addEventListener('click', onAct); $('drawerBody').addEventListener('click', onAct);
+
+function saveQuote(){
+  if (!String(cur.name).trim()) { cur.name = 'Custom ' + cur.tiers.length + '-Tier ' + cur.type + ' Cake'; $('evName').value = cur.name; }
+  var q = clone(cur); if (!q.id) { q.id = uid(); cur.id = q.id; } q.updated = Date.now(); cur.updated = q.updated;
+  var idx = -1; quotes.forEach(function(x, k){ if (x.id === q.id) idx = k; });
+  if (idx >= 0) quotes[idx] = q; else quotes.unshift(q);
+  jSet(K.quotes, quotes); jSet(K.draft, cur); renderQuotes();
+  toast(idx >= 0 ? 'Quote updated in Saved Quotes' : 'Quote saved to Saved Quotes'); bwTrack('cake_save_quote');
+}
+function copyText(txt, ok){
+  function fb(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(ok); } catch(e){ toast('Copy failed — copy manually'); } document.body.removeChild(ta); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast(ok); }, fb); else fb();
+}
+function copyProposal(){
+  var c = calc(cur), q = cur, styleLbl = q.style === 'party' ? 'Party (2"×2")' : 'Wedding (1"×2")';
+  var tierLines = c.tiers.map(function(m, i){
+    return '  • Tier ' + (i + 1) + ': ' + m.t.size + '" ' + m.t.shape + ' (' + HEIGHTS[m.t.height].label + ') — ' + (m.t.flavor || 'Vanilla') + ' w/ ' + (m.t.filling || 'Buttercream') + ' (' + m.serv + ' servings)';
+  }).join('\n');
+  var addLines = c.activeAddons.length ? '\n• Custom Add-Ons: ' + c.activeAddons.map(function(a){ return a.name + ' (' + fmt(a.cost) + ')'; }).join(', ') : '';
+  var delLine = q.deliv === 'delivery' ? '\n• Delivery & Setup: ' + fmt(c.delivCost) : '\n• Pickup: Free (studio pickup)';
+  var txt = 'Hello! Thank you so much for inquiring with ' + bakeryName() + '.\n\n' +
+    'Here is your custom cake proposal for ' + (q.name || 'your upcoming event') + ' (' + fmtDate(q.date) + '):\n\n' +
+    'CAKE DETAILS\n' + tierLines + '\n' +
+    '• Total Servings: ' + c.totalServ + ' ' + styleLbl + ' servings\n' +
+    '• Finish & Design: ' + q.frosting + ' · ' + c.comp.name + addLines + delLine + '\n\n' +
+    'INVESTMENT\n' +
+    '• Total Quote: ' + fmt(c.total) + ' (' + fmt(c.perServ) + ' / serving)\n' +
+    '• Retainer Deposit (' + Math.round(c.depPct) + '%): ' + fmt(c.deposit) + ' to reserve your date\n' +
+    '• Remaining Balance: ' + fmt(c.balance) + ' due ' + Math.max(1, Math.round(num(q.dueDays))) + ' days prior to the event\n\n' +
+    'This proposal is valid for 14 days. Retainer deposits are non-refundable once your event date is reserved; design or flavor adjustments may be requested up to 14 days prior. Reply anytime if you would like to lock in your date!\n\n' +
+    'Warm regards,\n' + bakeryName();
+  copyText(txt, 'Client proposal copied'); bwTrack('cake_copy_proposal');
+}
+
+/* ---------- print (Quote OR Baker's Prep Sheet) ---------- */
+var printMode = 'quote';
+function buildPrint(){
+  var c = calc(cur), q = cur;
+  if (printMode === 'prep') {
+    var rows = c.tiers.map(function(m, i){
+      return '<tr><td>Tier ' + (i + 1) + ': ' + m.t.size + '" ' + m.t.shape + ' (' + m.inches + '" tall)</td><td>' + esc(m.t.flavor) + ' / ' + esc(m.t.filling) + '</td><td class="n">' + m.serv + '</td><td class="n">' + fmtN(m.batCups) + ' c (' + m.batG + ' g)</td><td class="n">' + fmtN(m.bcCups) + ' c (' + m.bcG + ' g)</td><td>350°F / 175°C · ' + m.bake + '</td><td>' + (m.dowels ? m.dowels + ' dowels' : 'Top tier (0)') + '</td></tr>';
+    }).join('');
+    $('printSheet').innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:8px"><div><div style="font:600 11px var(--fb);letter-spacing:.18em;text-transform:uppercase">BakeWise · Baker\'s Prep &amp; Support Sheet</div><h1>' + esc(q.name || 'Custom Cake') + '</h1></div><div style="text-align:right"><b>' + esc(bakeryName()) + '</b><br>Event: ' + esc(fmtDate(q.date)) + '</div></div>' +
+      '<p><b>Totals:</b> Batter ' + fmtN(c.batCups) + ' cups (' + c.batG + ' g) · Buttercream ' + fmtN(c.bcCups) + ' cups (' + c.bcG + ' g) · Fondant ' + Math.round(c.fonOz) + ' oz (' + c.fonG + ' g) · Base Drum: ' + c.drumSize + '" · Total Height: ' + c.totalH + '"</p>' +
+      '<h2>Tier-by-Tier Bake &amp; Structural Plan</h2><table><thead><tr><th>Tier &amp; Pan</th><th>Flavor &amp; Filling</th><th class="n">Serv</th><th class="n">Batter</th><th class="n">Buttercream</th><th>Bake Guide</th><th>Dowels</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<h2>Assembly &amp; Packing Notes</h2><ul><li>Use a ' + c.drumSize + '" sturdy cake drum and a box at least ' + (c.totalH + 2) + '" tall (or transport tiers chilled and stack on-site).</li>' +
+      (c.centerDowel ? '<li><b>3+ Tiers:</b> Drive 1 sharpened full-height center dowel through all tiers into the base drum.</li>' : '') +
+      '<li>Frosting finish: ' + esc(q.frosting) + ' · Design tier: ' + esc(c.comp.name) + '.</li></ul>';
+    return;
+  }
+  var tRows = c.tiers.map(function(m, i){
+    return '<tr><td>Tier ' + (i + 1) + ': ' + m.t.size + '" ' + m.t.shape + ' (' + HEIGHTS[m.t.height].label + ')</td><td>' + esc(m.t.flavor) + ' / ' + esc(m.t.filling) + '</td><td class="n">' + m.serv + '</td><td class="n">' + fmt(m.basePrice) + '</td></tr>';
+  }).join('');
+  var aRows = c.activeAddons.map(function(a){ return '<tr><td>' + esc(a.name) + (a.perTier ? ' (' + a.qty + ' tiers)' : (a.qty > 1 ? ' ×' + a.qty : '')) + '</td><td class="n">' + fmt(a.cost) + '</td></tr>'; }).join('');
+  $('printSheet').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:8px"><div><div style="font:600 11px var(--fb);letter-spacing:.18em;text-transform:uppercase">Custom Cake Proposal</div><h1>' + esc(q.name || 'Custom Cake Proposal') + '</h1></div><div style="text-align:right"><b>' + esc(bakeryName()) + '</b><br>' + new Date().toLocaleDateString() + '</div></div>' +
+    '<p>Event Date: <b>' + esc(fmtDate(q.date)) + '</b> · Event Type: ' + esc(q.type) + ' · Servings: <b>' + c.totalServ + '</b> (' + (q.style === 'party' ? 'Party 2"×2"' : 'Wedding 1"×2"') + ') · Finish: ' + esc(q.frosting) + '</p>' +
+    '<h2>Tier Breakdown</h2><table><thead><tr><th>Tier</th><th>Flavor &amp; Filling</th><th class="n">Servings</th><th class="n">Base</th></tr></thead><tbody>' + tRows + '</tbody></table>' +
+    '<h2>Proposal Summary</h2><table><tbody>' +
+    '<tr><td>Base Cake (' + c.totalServ + ' servings)</td><td class="n">' + fmt(c.baseCake) + '</td></tr>' +
+    '<tr><td>Design Complexity — ' + esc(c.comp.name) + ' (' + c.comp.mult + '×)</td><td class="n">' + (c.designAdd > 0 ? '+' + fmt(c.designAdd) : 'Included') + '</td></tr>' +
+    aRows +
+    '<tr><td>' + (q.deliv === 'delivery' ? 'Delivery &amp; Setup' : 'Studio Pickup') + '</td><td class="n">' + (q.deliv === 'delivery' ? fmt(c.delivCost) : 'Free') + '</td></tr>' +
+    (c.tax > 0 ? '<tr><td>Sales Tax (' + fmtN(c.taxPct) + '%)</td><td class="n">' + fmt(c.tax) + '</td></tr>' : '') +
+    '<tr><td><b>Total Quote</b></td><td class="n big">' + fmt(c.total) + '</td></tr>' +
+    '<tr><td>Retainer Deposit (' + Math.round(c.depPct) + '% to book)</td><td class="n"><b>' + fmt(c.deposit) + '</b></td></tr>' +
+    '<tr><td>Remaining Balance (due ' + Math.max(1, Math.round(num(q.dueDays))) + ' days prior)</td><td class="n">' + fmt(c.balance) + '</td></tr></tbody></table>' +
+    '<p style="margin-top:14px;font-size:11.5px;color:#444">Proposal valid for 14 days. Retainer deposit secures your event date on our baking calendar.</p>';
+}
+function printDoc(m){ printMode = m; buildPrint(); bwTrack('cake_print_' + m); setTimeout(function(){ window.print(); }, 60); }
+window.addEventListener('beforeprint', buildPrint);
+
+/* mobile drawer */
+function drawer(o){ $('drawer').classList.toggle('open', o); $('mbarBtn').textContent = o ? 'Quote ▼' : 'Quote ▲'; }
+$('mbarBtn').addEventListener('click', function(){ drawer(!$('drawer').classList.contains('open')); });
+$('drawerScrim').addEventListener('click', function(){ drawer(false); });
+$('drawerClose').addEventListener('click', function(){ drawer(false); });
+
+/* ---------- prep view ---------- */
+function renderPrep(){
+  var c = calc(cur), q = cur, isFondant = q.frosting.indexOf('Fondant') >= 0;
+  $('prepTitle').textContent = (q.name || 'Active Cake') + ' — Prep Sheet';
+  $('prepSub').textContent = c.tCount + ' tier' + (c.tCount === 1 ? '' : 's') + ' · ' + c.totalServ + ' servings · ' + q.frosting;
+  $('prepKpis').innerHTML =
+    '<div class="card kpi"><div class="l">Total Cake Batter</div><div class="v">' + fmtN(c.batCups) + ' cups</div><div class="s">' + c.batG.toLocaleString() + ' g</div></div>' +
+    '<div class="card kpi"><div class="l">Total Buttercream</div><div class="v">' + fmtN(c.bcCups) + ' cups</div><div class="s">' + c.bcG.toLocaleString() + ' g (crumb + coat)</div></div>' +
+    '<div class="card kpi"><div class="l">' + (isFondant ? 'Fondant Needed' : 'Fondant (optional guide)') + '</div><div class="v">' + Math.round(c.fonOz) + ' oz</div><div class="s">' + c.fonG.toLocaleString() + ' g</div></div>' +
+    '<div class="card kpi"><div class="l">Base Drum &amp; Height</div><div class="v">' + c.drumSize + '" drum</div><div class="s">' + c.totalH + '" tall · Box ≥ ' + (c.totalH + 2) + '"</div></div>';
+  $('prepBody').innerHTML = c.tiers.map(function(m, i){
+    var dTxt = m.dowels ? '<b>' + m.dowels + ' dowels</b> (supports ' + c.tiers[i - 1].t.size + '" above)' : 'Top tier (0 dowels)';
+    return '<tr><td><b>T' + (i + 1) + ': ' + m.t.size + '" ' + esc(m.t.shape) + '</b><br><span class="hint">' + HEIGHTS[m.t.height].label + ' · ' + esc(m.t.flavor) + '</span></td>' +
+      '<td class="n">' + m.serv + '</td>' +
+      '<td class="n">' + fmtN(m.batCups) + ' c<br><span class="hint">' + m.batG + ' g</span></td>' +
+      '<td class="n">' + fmtN(m.bcCups) + ' c<br><span class="hint">' + m.bcG + ' g</span></td>' +
+      '<td>350°F / 175°C<br><span class="hint">' + m.bake + '</span></td>' +
+      '<td>' + dTxt + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--mut)">Add tiers in Builder to generate your prep sheet.</td></tr>';
+  $('prepNote').innerHTML = '<span>ⓘ</span><span>' + (c.centerDowel
+    ? '<b>3+ Tier Structural Rule:</b> Drive <b>1 sharpened full-height center dowel</b> through all tiers into the ' + c.drumSize + '" base drum, and chill all tiers thoroughly before transport.'
+    : 'Cut all internal support dowels flush with the top of the iced lower tier and place a matching cardboard cake round under each upper tier.') + '</span>';
+}
+$('printPrepBtn').addEventListener('click', function(){ printDoc('prep'); });
+
+/* ---------- saved quotes view ---------- */
+function pills(el, list, active, cb){
+  el.innerHTML = ['All'].concat(list).map(function(c){ return '<button type="button" class="chip' + (c === active ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+  el.onclick = function(e){ var b = e.target.closest('.chip'); if (b) cb(b.dataset.c); };
+}
+function renderQuotes(){
+  pills($('qPills'), STATUSES, qFilter, function(c){ qFilter = c; renderQuotes(); });
+  var q = $('qSearch').value.trim().toLowerCase();
+  var all = quotes.map(function(x){ return calc(x); });
+  var booked = all.filter(function(c){ return c.q.status === 'Booked' || c.q.status === 'Completed'; });
+  var bookedRev = booked.reduce(function(s, c){ return s + c.total; }, 0);
+  var avgOrder = all.length ? all.reduce(function(s, c){ return s + c.total; }, 0) / all.length : 0;
+  $('kpiTotal').textContent = quotes.length;
+  $('kpiBooked').textContent = fmt(bookedRev);
+  $('kpiBookedSub').textContent = booked.length + ' booked / completed';
+  $('kpiAvg').textContent = fmt(avgOrder);
+
+  var list = all.filter(function(c){ return (qFilter === 'All' || c.q.status === qFilter) && (!q || (c.q.name || '').toLowerCase().indexOf(q) >= 0 || (c.q.type || '').toLowerCase().indexOf(q) >= 0); });
+  $('qGrid').innerHTML = list.map(function(c){
+    var st = c.q.status || 'Draft';
+    var stCls = st.toLowerCase();
+    var tierStr = c.tiers.map(function(m){ return m.t.size + '"'; }).join(' + ');
+    return '<div class="card rcard" data-id="' + esc(c.q.id) + '">' +
+      '<div class="top"><div><div class="eyebrow">' + esc(c.q.type) + ' · ' + esc(fmtDate(c.q.date)) + '</div><h4>' + esc(c.q.name) + '</h4></div>' +
+      '<button type="button" class="pill clickable ' + stCls + '" data-a="status" title="Click to change status">' + esc(st) + '</button></div>' +
+      '<div class="hint">' + esc(tierStr) + ' · ' + c.totalServ + ' servings · ' + esc(c.comp.name) + '</div>' +
+      '<div class="stats"><div>Total Quote<b>' + fmt(c.total) + '</b></div><div>Deposit (' + Math.round(c.depPct) + '%)<b>' + fmt(c.deposit) + '</b></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button type="button" class="btn sm primary" data-a="load">Load</button><button type="button" class="btn sm" data-a="dup">Duplicate</button><button type="button" class="btn sm danger" data-a="del">Delete</button></div></div>';
+  }).join('') || '<div class="empty" style="grid-column:1/-1">No quotes match. Build a cake in Builder and press Save Quote.</div>';
+}
+$('qSearch').addEventListener('input', renderQuotes);
+$('qGrid').addEventListener('click', function(e){
+  var b = e.target.closest('[data-a]'); if (!b) return;
+  var id = b.closest('.rcard').dataset.id, r = null;
+  quotes.forEach(function(x){ if (x.id === id) r = x; }); if (!r) return;
+  var act = b.dataset.a;
+  if (act === 'status') {
+    var nxt = STATUSES[(STATUSES.indexOf(r.status || 'Draft') + 1) % STATUSES.length];
+    r.status = nxt; if (cur.id === r.id) cur.status = nxt;
+    jSet(K.quotes, quotes); renderQuotes(); toast('Status set to ' + nxt);
+  } else if (act === 'load') {
+    cur = clone(r); fillFields(); go('builder'); toast('Loaded "' + r.name + '"');
+  } else if (act === 'dup') {
+    var d = clone(r); d.id = uid(); d.name = r.name + ' (copy)'; d.status = 'Draft'; d.updated = Date.now();
+    quotes.unshift(d); jSet(K.quotes, quotes); renderQuotes(); toast('Quote duplicated');
+  } else if (act === 'del' && confirm('Delete "' + r.name + '"?')) {
+    quotes = quotes.filter(function(x){ return x.id !== id; }); jSet(K.quotes, quotes); renderQuotes(); toast('Quote deleted');
+  }
+});
+
+/* ---------- serving charts & guest-count recommender ---------- */
+var COMBOS = [
+  {name:'1-Tier Tall 6" Round', tiers:[['Round',6,'tall']]},
+  {name:'1-Tier Tall 8" Round', tiers:[['Round',8,'tall']]},
+  {name:'1-Tier Tall 10" Round', tiers:[['Round',10,'tall']]},
+  {name:'2-Tier 6" + 8" Round (Tall)', tiers:[['Round',6,'tall'],['Round',8,'tall']]},
+  {name:'2-Tier 6" + 9" Round (Tall)', tiers:[['Round',6,'tall'],['Round',9,'tall']]},
+  {name:'2-Tier 8" + 10" Round (Tall)', tiers:[['Round',8,'tall'],['Round',10,'tall']]},
+  {name:'2-Tier 6" + 10" Square (Tall)', tiers:[['Square',6,'tall'],['Square',10,'tall']]},
+  {name:'2-Tier 8" + 12" Round (Standard)', tiers:[['Round',8,'standard'],['Round',12,'standard']]},
+  {name:'3-Tier 6" + 8" + 10" Round (Tall)', tiers:[['Round',6,'tall'],['Round',8,'tall'],['Round',10,'tall']]},
+  {name:'3-Tier 6" + 9" + 12" Round (Tall)', tiers:[['Round',6,'tall'],['Round',9,'tall'],['Round',12,'tall']]},
+  {name:'3-Tier 8" + 10" + 12" Round (Tall)', tiers:[['Round',8,'tall'],['Round',10,'tall'],['Round',12,'tall']]},
+  {name:'3-Tier 6" + 8" + 10" Square (Tall)', tiers:[['Square',6,'tall'],['Square',8,'tall'],['Square',10,'tall']]},
+  {name:'4-Tier 6" + 8" + 10" + 12" Round (Tall)', tiers:[['Round',6,'tall'],['Round',8,'tall'],['Round',10,'tall'],['Round',12,'tall']]},
+  {name:'4-Tier 6" + 8" + 10" + 14" Round (Tall)', tiers:[['Round',6,'tall'],['Round',8,'tall'],['Round',10,'tall'],['Round',14,'tall']]}
+];
+var currentSugs = [];
+function renderRecommender(){
+  var g = Math.max(4, num($('recGuests').value)), st = $('recStyle').value;
+  var scored = COMBOS.map(function(cb){
+    var serv = cb.tiers.reduce(function(s, t){ return s + tierMetrics(T(t[0],t[1],t[2]), st, 'serving', 6.5).serv; }, 0);
+    return { cb:cb, serv:serv, diff: serv >= g ? (serv - g) : (g - serv) * 3 + 50 };
+  }).sort(function(a, b){ return a.diff - b.diff; });
+  currentSugs = scored.slice(0, 3);
+  $('sugGrid').innerHTML = currentSugs.map(function(x, i){
+    var note = x.serv >= g ? ('+' + (x.serv - g) + ' extra buffer') : (Math.abs(x.serv - g) + ' under target');
+    return '<div class="sug-card"><h4>' + esc(x.cb.name) + '</h4><div class="serv-meta">' + x.serv + ' ' + (st === 'party' ? 'Party' : 'Wedding') + ' servings</div><div class="hint">' + note + '</div><button type="button" class="btn sm primary" data-si="' + i + '" style="margin-top:auto">Load Into Builder</button></div>';
+  }).join('');
+}
+$('sugGrid').addEventListener('click', function(e){
+  var b = e.target.closest('[data-si]'); if (!b) return;
+  var x = currentSugs[+b.dataset.si]; if (!x) return;
+  cur.style = $('recStyle').value;
+  cur.tiers = x.cb.tiers.map(function(t){ return T(t[0], t[1], t[2], 'Vanilla Bean', 'Buttercream'); });
+  fillFields(); go('builder'); toast('Loaded ' + x.cb.name + ' into Builder');
+});
+function renderChartTable(){
+  var map = chartShape === 'Square' ? PAN_S : PAN_R;
+  $('chartBody').innerHTML = SIZES.map(function(sz){
+    var p = map[sz];
+    return '<tr><td><b>' + sz + '" ' + chartShape + '</b></td><td class="n">' + p.w + '</td><td class="n">' + p.p + '</td><td class="n">' + fmtN(p.bat) + ' c</td><td class="n">' + fmtN(p.bc) + ' c</td><td class="n">' + p.fon + ' oz</td><td class="n">' + (sz + 2) + '"</td></tr>';
+  }).join('');
+}
+$('recGuests').addEventListener('input', renderRecommender);
+$('recStyle').addEventListener('change', renderRecommender);
+$('chartSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  chartShape = b.dataset.sh;
+  $('chartSeg').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  renderChartTable();
+});
+
+/* ---------- navigation ---------- */
+function go(v){
+  view = v; document.body.dataset.view = v;
+  document.querySelectorAll('.view').forEach(function(s){ s.classList.toggle('active', s.id === 'view-' + v); });
+  document.querySelectorAll('.navb').forEach(function(b){ b.classList.toggle('on', b.dataset.view === v); });
+  if (v === 'prep') renderPrep();
+  if (v === 'quotes') renderQuotes();
+  if (v === 'charts') { renderRecommender(); renderChartTable(); }
+  if (v === 'builder') updateCalc(false);
+  drawer(false); window.scrollTo(0, 0); bwTrack('cake_view_' + v);
+}
+document.querySelectorAll('.navb').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.view); }); });
+
+/* ---------- theme / accent / currency ---------- */
+function hexRgba(h, a){ var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function setAccent(hex, save){
+  var s = document.documentElement.style;
+  s.setProperty('--accent', hex); s.setProperty('--accent-soft', hexRgba(hex, 0.10)); s.setProperty('--accent-border', hexRgba(hex, 0.28));
+  var n = parseInt(hex.slice(1), 16), mx = function(v){ return Math.round(v + (255 - v) * 0.38); };
+  s.setProperty('--accent-lift', 'rgb(' + mx(n >> 16) + ',' + mx((n >> 8) & 255) + ',' + mx(n & 255) + ')');
+  if (save) lsSet(K.accent, hex);
+  document.querySelectorAll('.sw').forEach(function(b){ b.classList.toggle('on', b.dataset.hex.toLowerCase() === hex.toLowerCase()); });
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', hex);
+}
+function setTheme(t, save){
+  document.documentElement.setAttribute('data-theme', t); if (save) lsSet(K.theme, t);
+  var ic = t === 'dark' ? '#i-sun' : '#i-moon';
+  document.querySelectorAll('#themeBtn use,#themeBtnM use').forEach(function(u){ u.setAttribute('href', ic); });
+}
+function setCur(c){ curCode = c; lsSet(K.cur, c); $('curSel').value = c; $('curBtnM').textContent = SYM[c]; renderTiers(); renderAddons(); updateCalc(); renderQuotes(); }
+function toggleTheme(){ setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); }
+$('themeBtn').addEventListener('click', toggleTheme); $('themeBtnM').addEventListener('click', toggleTheme);
+$('curSel').addEventListener('change', function(){ setCur($('curSel').value); });
+$('curBtnM').addEventListener('click', function(){ setCur(CURS[(CURS.indexOf(curCode) + 1) % CURS.length]); });
+
+/* ---------- settings + backup (BWCAKE1:) ---------- */
+$('swatches').innerHTML = ACCENTS.map(function(a){ return '<button type="button" class="sw" title="' + a[0] + '" aria-label="' + a[0] + '" data-hex="' + a[1] + '" style="background:' + a[1] + '"></button>'; }).join('') + '<input type="color" class="sw-custom" id="accCustom" value="#9B3B5A" aria-label="Custom accent color">';
+$('swatches').addEventListener('click', function(e){ var b = e.target.closest('.sw'); if (b) setAccent(b.dataset.hex, true); });
+$('accCustom').addEventListener('input', function(){ setAccent($('accCustom').value, true); });
+function openSet(){
+  $('setBakery').value = lsGet(K.bakery, '') || '';
+  $('setBakery').placeholder = lsGet('bw_cost_bakery_name', '') || lsGet(K.user, '') || 'Your bakery';
+  $('setLic').textContent = 'Licensed to ' + (lsGet(K.user, '') || 'this device') + ' · key ' + (lsGet(K.code, '') || '—');
+  $('bkCode').value = ''; $('setModal').classList.add('open');
+}
+$('setBtn').addEventListener('click', openSet); $('setBtnM').addEventListener('click', openSet);
+$('setClose').addEventListener('click', function(){ $('setModal').classList.remove('open'); });
+$('setBakery').addEventListener('input', function(){ lsSet(K.bakery, $('setBakery').value.trim()); updateCalc(false); });
+function exportCode(){
+  var data = { v:1, quotes:quotes, draft:cur, currency:curCode, theme:document.documentElement.getAttribute('data-theme'), accent:lsGet(K.accent, ''), bakery:lsGet(K.bakery, ''), license:{ key:lsGet(K.key, ''), code:lsGet(K.code, ''), user:lsGet(K.user, '') } };
+  return 'BWCAKE1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+$('bkExport').addEventListener('click', function(){ $('bkCode').value = exportCode(); toast('Backup code generated'); bwTrack('cake_backup_export'); });
+$('bkCopy').addEventListener('click', function(){ if (!$('bkCode').value) $('bkCode').value = exportCode(); copyText($('bkCode').value, 'Backup code copied'); });
+$('bkImport').addEventListener('click', function(){
+  var t = $('bkCode').value.trim();
+  if (t.indexOf('BWCAKE1:') !== 0) { toast('Paste a code that starts with BWCAKE1:'); return; }
+  try {
+    var d = JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))));
+    if (!Array.isArray(d.quotes)) throw new Error('bad');
+    if (!confirm('Replace your current saved quotes with this backup?')) return;
+    jSet(K.quotes, d.quotes);
+    if (d.draft && Array.isArray(d.draft.tiers)) jSet(K.draft, d.draft); else lsDel(K.draft);
+    if (d.currency && SYM[d.currency]) lsSet(K.cur, d.currency);
+    if (d.theme) lsSet(K.theme, d.theme);
+    if (d.accent) lsSet(K.accent, d.accent);
+    lsSet(K.bakery, d.bakery || '');
+    if (d.license && d.license.key) { lsSet(K.key, d.license.key); lsSet(K.code, d.license.code || d.license.key); lsSet(K.user, d.license.user || ''); }
+    toast('Backup restored'); bwTrack('cake_backup_import'); setTimeout(function(){ location.reload(); }, 700);
+  } catch(e){ toast('That backup code could not be read'); }
+});
+$('deact').addEventListener('click', function(){ if (!confirm('Deactivate BakeWise Cake Studio on this device? Your quotes stay saved.')) return; lsDel(K.key); lsDel(K.code); lsDel(K.user); location.reload(); });
+
+/* ---------- activation ---------- */
+var KEYS = ['7458bwq2n6l','4821bwp9m3k','emirmaster'];
+var MASTER = ['4821BWP9M3K','EMIRMASTER'];
+function validKey(k){ return KEYS.indexOf(String(k || '').trim().toLowerCase()) >= 0; }
+function hubOK(){ return MASTER.indexOf(lsGet('bw_pro_activation_key', '').trim().toUpperCase()) >= 0 || MASTER.indexOf(lsGet(K.key, '').trim().toUpperCase()) >= 0; }
+function applyHub(){ var ok = hubOK(); $('hubBackBtn').hidden = !ok; $('hubBackBtnM').hidden = !ok; }
+function applyLicense(){ $('licPill').textContent = 'Licensed · ' + (lsGet(K.user, '') || 'BakeWise'); applyHub(); }
+function canonKey(k){ k = String(k).trim(); for (var i = 0; i < MASTER.length; i++) if (MASTER[i].toLowerCase() === k.toLowerCase()) return MASTER[i]; return k.toUpperCase(); }
+$('gNext').addEventListener('click', function(){
+  var k = $('gKey').value;
+  if (!validKey(k)) { $('gErr').textContent = 'That key was not recognised. Please check it and try again.'; return; }
+  var ck = canonKey(k); lsSet(K.key, ck); lsSet(K.code, ck); $('gErr').textContent = '';
+  $('gStep1').hidden = true; $('gStep2').hidden = false;
+  var prev = lsGet('bw_cost_bakery_name', ''); if (prev && !$('gName').value) $('gName').value = prev;
+  $('gName').focus(); bwTrack('cake_activation_key_ok');
+});
+$('gKey').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('gNext').click(); });
+$('gName').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('gDone').click(); });
+$('gDone').addEventListener('click', function(){
+  var n = $('gName').value.trim(); if (!n) { $('gErr2').textContent = 'Please add your name or bakery name.'; return; }
+  lsSet(K.user, n); if (!lsGet(K.bakery, '')) lsSet(K.bakery, n);
+  $('gate').classList.remove('open'); applyLicense(); updateCalc(false); toast('Welcome, ' + n + '!'); bwTrack('cake_activation_complete');
+});
+function gateInit(){
+  var k = lsGet(K.key, '');
+  if (validKey(k) && lsGet(K.user, '')) { $('gate').classList.remove('open'); return; }
+  $('gate').classList.add('open');
+  if (validKey(k)) { $('gStep1').hidden = true; $('gStep2').hidden = false; }
+}
+
+/* ---------- PWA icon (Berry Jam 2-tier cake) ---------- */
+function makeIcon(){
+  try {
+    var c = document.createElement('canvas'); c.width = c.height = 180; var x = c.getContext('2d');
+    x.fillStyle = '#9B3B5A'; x.fillRect(0, 0, 180, 180);
+    x.fillStyle = 'rgba(255,248,235,.14)'; x.beginPath(); x.arc(150, 30, 70, 0, 7); x.fill();
+    x.strokeStyle = '#FFF4E3'; x.fillStyle = '#FFF4E3'; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round';
+    // flame
+    x.beginPath(); x.arc(90, 34, 6, 0, 7); x.fill();
+    x.beginPath(); x.moveTo(90, 44); x.lineTo(90, 58); x.stroke();
+    // top tier
+    x.strokeRect(58, 60, 64, 34);
+    // bottom tier
+    x.strokeRect(38, 96, 104, 46);
+    // cake board
+    x.beginPath(); x.moveTo(26, 146); x.lineTo(154, 146); x.stroke();
+    var l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.sizes = '180x180'; l.href = c.toDataURL('image/png'); document.head.appendChild(l);
+    var f = document.createElement('link'); f.rel = 'icon'; f.type = 'image/png'; f.href = l.href; document.head.appendChild(f);
+  } catch(e){}
+}
+
+/* ---------- boot ---------- */
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { $('setModal').classList.remove('open'); drawer(false); } });
+$('setModal').addEventListener('click', function(e){ if (e.target === $('setModal')) $('setModal').classList.remove('open'); });
+(function(){
+  var t = lsGet(K.theme, 'light'); setTheme(t === 'dark' ? 'dark' : 'light', false);
+  var a = lsGet(K.accent, ''); setAccent(/^#[0-9a-f]{6}$/i.test(a) ? a : '#9B3B5A', false); if (/^#[0-9a-f]{6}$/i.test(a)) $('accCustom').value = a;
+  var c = lsGet(K.cur, 'USD'); curCode = SYM[c] ? c : 'USD'; $('curSel').value = curCode; $('curBtnM').textContent = SYM[curCode];
+  makeIcon(); fillFields(); renderPrep(); renderQuotes(); renderRecommender(); renderChartTable(); applyLicense(); gateInit();
+  bwTrack('cake_app_open');
+})();
+})();
+</script>
+</body>
+</html>
